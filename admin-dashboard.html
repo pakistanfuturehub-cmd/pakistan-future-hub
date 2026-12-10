@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Pakistan Future Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f2;
+      color: #18352b;
+    }
+    header {
+      background: #064b38;
+      color: white;
+      padding: 24px 15px;
+      text-align: center;
+    }
+    nav {
+      background: #053d2e;
+      padding: 12px;
+      text-align: center;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 8px;
+      font-weight: bold;
+    }
+    main {
+      max-width: 950px;
+      margin: 25px auto;
+      padding: 16px;
+    }
+    .notice {
+      background: #fff4d6;
+      padding: 15px;
+      border-radius: 8px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 15px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #00000010;
+    }
+    .card h3 { color: #087653; }
+    .status {
+      display: inline-block;
+      background: #e9f1ed;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #064b38;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Admin Dashboard</h1>
+    <p>Pakistan Future Hub Management</p>
+  </header>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="admin-login.html">Admin Login</a>
+  </nav>
+
+  <main>
+    <h2>Platform Overview</h2>
+
+    <div class="notice">
+      <strong>Security notice:</strong>
+      This dashboard is only a design preview.
+      It is not protected by admin authentication yet.
+      Do not use it to manage real student information.
+    </div>
+
+    <section class="grid">
+      <div class="card">
+        <h3>👨‍🎓 Students</h3>
+        <p>Student account management.</p>
+        <span class="status">Coming Soon</span>
+      </div>
+
+      <div class="card">
+        <h3>📄 Applications</h3>
+        <p>Review and manage student applications.</p>
+        <span class="status">Coming Soon</span>
+      </div>
+
+      <div class="card">
+        <h3>🎓 Opportunities</h3>
+        <p>Add and update scholarships and admissions.</p>
+        <span class="status">Coming Soon</span>
+      </div>
+
+      <div class="card">
+        <h3>📅 Deadlines</h3>
+        <p>Manage important application deadlines.</p>
+        <span class="status">Coming Soon</span>
+      </div>
+
+      <div class="card">
+        <h3>🔔 Notifications</h3>
+        <p>Prepare important student updates.</p>
+        <span class="status">Coming Soon</span>
+      </div>
+
+      <div class="card">
+        <h3>📊 Reports</h3>
+        <p>View platform activity and reports.</p>
+        <span class="status">Coming Soon</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Pakistan Future Hub
+  </footer>
+
+</body>
+</html>
