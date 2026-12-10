@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile | Pakistan Future Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f7f4;
+      color: #18352b;
+    }
+    header {
+      background: #075c43;
+      color: white;
+      text-align: center;
+      padding: 24px 15px;
+    }
+    main {
+      max-width: 650px;
+      margin: 25px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px #00000012;
+    }
+    h2 { color: #087653; }
+    label {
+      display: block;
+      margin: 14px 0 7px;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #bbb;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .notice {
+      background: #fff4d6;
+      padding: 13px;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 13px;
+      border: none;
+      border-radius: 7px;
+      background: #087653;
+      color: white;
+      font-size: 16px;
+    }
+    footer { text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Pakistan Future Hub</h1>
+    <p>Student Profile</p>
+  </header>
+
+  <main>
+    <h2>My Education Profile</h2>
+
+    <div class="notice">
+      <strong>Development notice:</strong>
+      This is a preview only. Do not enter real personal information.
+      Secure profile saving will be connected later.
+    </div>
+
+    <form onsubmit="event.preventDefault(); alert('Profile saving is not active yet.');">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="Your full name">
+
+      <label for="city">City</label>
+      <input type="text" id="city" placeholder="Your city">
+
+      <label for="education">Current Education Level</label>
+      <select id="education">
+        <option value="">Select education level</option>
+        <option>Matric</option>
+        <option>Intermediate</option>
+        <option>Bachelor's</option>
+        <option>Master's</option>
+        <option>MPhil</option>
+        <option>PhD</option>
+        <option>Other</option>
+      </select>
+
+      <label for="field">Study Field</label>
+      <input type="text" id="field" placeholder="e.g. Computer Science">
+
+      <label for="institution">School / College / University</label>
+      <input type="text" id="institution" placeholder="Institution name">
+
+      <label for="career">Career Interest</label>
+      <textarea id="career" placeholder="What opportunities are you interested in?"></textarea>
+
+      <button type="submit">Save Profile (Coming Soon)</button>
+    </form>
+
+    <p style="text-align:center;">
+      <a href="dashboard.html">Back to Dashboard</a>
+    </p>
+  </main>
+
+  <footer>
+    © 2026 Pakistan Future Hub
+  </footer>
+
+</body>
+</html>
