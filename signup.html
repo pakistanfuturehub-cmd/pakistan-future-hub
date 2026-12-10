@@ -4,20 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Registration | Pakistan Future Hub</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f2f7f4;
       color: #18352b;
     }
+
     header {
       background: #075c43;
       color: white;
       text-align: center;
       padding: 25px 15px;
     }
+
     main {
       max-width: 480px;
       margin: 30px auto;
@@ -26,12 +30,15 @@
       border-radius: 12px;
       box-shadow: 0 2px 12px #00000015;
     }
+
     h2 { text-align: center; }
+
     label {
       display: block;
       margin: 14px 0 7px;
       font-weight: bold;
     }
+
     input {
       width: 100%;
       padding: 12px;
@@ -39,6 +46,7 @@
       border-radius: 7px;
       font-size: 16px;
     }
+
     button {
       width: 100%;
       margin-top: 20px;
@@ -50,19 +58,30 @@
       font-size: 16px;
       cursor: pointer;
     }
+
+    button:disabled { opacity: 0.6; }
+
     .notice {
-      background: #fff4d6;
+      background: #e8f4ec;
       padding: 12px;
       border-radius: 7px;
       line-height: 1.5;
       font-size: 14px;
     }
+
+    #message {
+      text-align: center;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
     footer {
       text-align: center;
       padding: 20px;
     }
   </style>
 </head>
+
 <body>
 
   <header>
@@ -74,28 +93,56 @@
     <h2>Create Student Account</h2>
 
     <div class="notice">
-      <strong>Development notice:</strong>
-      Registration is not active yet. Secure account creation
-      will be connected before the platform launch.
+      Register with your email address to create your student account.
+      You may need to confirm your email before logging in.
     </div>
 
-    <form onsubmit="event.preventDefault(); alert('Registration is not active yet. Please check back later.');">
+    <form id="signupForm">
+
       <label for="name">Full Name</label>
-      <input type="text" id="name" placeholder="Enter your full name" autocomplete="name" required>
+      <input
+        type="text"
+        id="name"
+        placeholder="Enter your full name"
+        autocomplete="name"
+        required
+      >
 
       <label for="email">Email Address</label>
-      <input type="email" id="email" placeholder="Enter your email" autocomplete="email" required>
-
-      <label for="phone">Mobile Number</label>
-      <input type="tel" id="phone" placeholder="Enter your mobile number" autocomplete="tel" required>
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+        required
+      >
 
       <label for="password">Create Password</label>
-      <input type="password" id="password" placeholder="Create a password" autocomplete="new-password" minlength="8" required>
+      <input
+        type="password"
+        id="password"
+        placeholder="Create a password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+      >
 
-      <label for="confirm-password">Confirm Password</label>
-      <input type="password" id="confirm-password" placeholder="Enter password again" autocomplete="new-password" minlength="8" required>
+      <label for="confirmPassword">Confirm Password</label>
+      <input
+        type="password"
+        id="confirmPassword"
+        placeholder="Enter password again"
+        autocomplete="new-password"
+        minlength="8"
+        required
+      >
 
-      <button type="submit">Register (Coming Soon)</button>
+      <button type="submit" id="registerButton">
+        Create Student Account
+      </button>
+
+      <p id="message" role="status"></p>
+
     </form>
 
     <p style="text-align:center;">
@@ -105,11 +152,94 @@
     <p style="text-align:center;">
       <a href="index.html">Back to Home</a>
     </p>
+
   </main>
 
   <footer>
     © 2026 Pakistan Future Hub
   </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL =
+      "https://aililicolllpqewvzgpl.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const form = document.getElementById("signupForm");
+    const button = document.getElementById("registerButton");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const fullName =
+        document.getElementById("name").value.trim();
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
+
+      const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match.";
+        return;
+      }
+
+      if (password.length < 8) {
+        message.textContent =
+          "Password must be at least 8 characters.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Creating Account...";
+      message.textContent = "";
+
+      try {
+        const { data, error } =
+          await supabaseClient.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+              data: {
+                full_name: fullName
+              }
+            }
+          });
+
+        if (error) throw error;
+
+        if (data.session) {
+          message.textContent =
+            "Account created successfully. Please log in.";
+        } else {
+          message.textContent =
+            "Account created! Please check your email and confirm your account before logging in.";
+        }
+
+        form.reset();
+
+      } catch (error) {
+        message.textContent =
+          error.message || "Registration failed. Please try again.";
+      }
+
+      button.disabled = false;
+      button.textContent = "Create Student Account";
+    });
+  </script>
 
 </body>
 </html>
