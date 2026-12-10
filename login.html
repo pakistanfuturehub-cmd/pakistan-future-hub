@@ -1,122 +1,126 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Login | Pakistan Future Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f2f7f4;
-      color: #18352b;
+      color: #183b2b;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
-    header {
-      background: #075c43;
-      color: white;
-      text-align: center;
-      padding: 25px 15px;
-    }
-    main {
-      max-width: 430px;
-      margin: 35px auto;
-      padding: 25px;
+    .container {
       background: white;
-      border-radius: 12px;
-      box-shadow: 0 2px 12px #00000015;
+      width: 100%;
+      max-width: 420px;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 5px 22px #00000012;
     }
-    h2 { text-align: center; }
-    label {
-      display: block;
-      margin: 15px 0 7px;
-      font-weight: bold;
-    }
+    h1 { text-align: center; color: #176b45; }
+    p { text-align: center; color: #607267; }
+    label { display: block; margin-top: 18px; font-weight: bold; }
     input {
       width: 100%;
-      padding: 12px;
-      border: 1px solid #bbb;
+      padding: 13px;
+      margin-top: 7px;
+      border: 1px solid #ccd9d0;
       border-radius: 7px;
       font-size: 16px;
     }
     button {
       width: 100%;
-      margin-top: 20px;
-      padding: 13px;
-      background: #087653;
+      padding: 14px;
+      margin-top: 24px;
+      background: #176b45;
       color: white;
-      border: none;
+      border: 0;
       border-radius: 7px;
       font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
     }
-    .notice {
-      background: #fff4d6;
-      padding: 12px;
-      border-radius: 7px;
-      line-height: 1.5;
-      font-size: 14px;
-    }
-    footer {
-      text-align: center;
-      padding: 20px;
-    }
+    button:disabled { opacity: .6; }
+    #message { margin-top: 15px; font-size: 14px; }
+    a { color: #176b45; }
+    .links { text-align: center; margin-top: 20px; }
   </style>
 </head>
 <body>
+  <div class="container">
+    <h1>Student Login</h1>
+    <p>Welcome back to Pakistan Future Hub</p>
 
-  <header>
-    <h1>Pakistan Future Hub</h1>
-    <p>Student Login</p>
-  </header>
-
-  <main>
-    <h2>Welcome Back!</h2>
-    <p style="text-align:center;">
-      Student account login
-    </p>
-
-    <div class="notice">
-      <strong>Development notice:</strong>
-      Student login is not active yet. We will connect
-      secure account authentication before launch.
-    </div>
-
-    <form onsubmit="event.preventDefault(); alert('Login is not active yet. Please check back later.');">
+    <form id="loginForm">
       <label for="email">Email Address</label>
-      <input
-        type="email"
-        id="email"
-        placeholder="Enter your email"
-        autocomplete="email"
-        required
-      >
+      <input id="email" type="email" required autocomplete="email">
 
       <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        placeholder="Enter your password"
-        autocomplete="current-password"
-        required
-      >
+      <input id="password" type="password" required autocomplete="current-password">
 
-      <button type="submit">Login (Coming Soon)</button>
+      <button id="loginButton" type="submit">Login</button>
+      <div id="message"></div>
     </form>
 
-    <p style="text-align:center;">
-      New student? Registration will be available soon.
-    </p>
-
-    <p style="text-align:center;">
+    <div class="links">
+      Don't have an account?
+      <a href="signup.html">Register here</a>
+      <br><br>
       <a href="index.html">Back to Home</a>
-    </p>
-  </main>
+    </div>
+  </div>
 
-  <footer>
-    © 2026 Pakistan Future Hub
-  </footer>
+  <script>
+    const SUPABASE_URL = "https://aililicolllpqewvzgpl.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
 
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      button.disabled = true;
+      button.textContent = "Logging in...";
+      message.textContent = "";
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      if (error) {
+        message.style.color = "red";
+        message.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Login";
+        return;
+      }
+
+      if (data.user) {
+        message.style.color = "green";
+        message.textContent = "Login successful. Opening dashboard...";
+        window.location.href = "dashboard.html";
+      }
+    });
+  </script>
 </body>
 </html>
