@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,11 +23,18 @@
       padding: 12px;
       text-align: center;
     }
-    nav a {
+    nav a, nav button {
       color: white;
       text-decoration: none;
       margin: 8px;
       font-weight: bold;
+    }
+    nav button {
+      background: #087653;
+      border: 0;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
     }
     main {
       max-width: 950px;
@@ -36,7 +42,7 @@
       padding: 16px;
     }
     .notice {
-      background: #fff4d6;
+      background: #e4f3e9;
       padding: 15px;
       border-radius: 8px;
       line-height: 1.5;
@@ -61,6 +67,12 @@
       border-radius: 20px;
       font-weight: bold;
     }
+    #loading {
+      text-align: center;
+      padding: 40px 15px;
+      font-weight: bold;
+    }
+    #dashboard { display: none; }
     footer {
       text-align: center;
       padding: 20px;
@@ -71,68 +83,120 @@
 </head>
 <body>
 
-  <header>
-    <h1>Admin Dashboard</h1>
-    <p>Pakistan Future Hub Management</p>
-  </header>
+  <div id="loading">Checking admin access...</div>
 
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="admin-login.html">Admin Login</a>
-  </nav>
+  <div id="dashboard">
+    <header>
+      <h1>Admin Dashboard</h1>
+      <p>Pakistan Future Hub Management</p>
+    </header>
 
-  <main>
-    <h2>Platform Overview</h2>
+    <nav>
+      <a href="index.html">Home</a>
+      <button id="logoutButton" type="button">Logout</button>
+    </nav>
 
-    <div class="notice">
-      <strong>Security notice:</strong>
-      This dashboard is only a design preview.
-      It is not protected by admin authentication yet.
-      Do not use it to manage real student information.
-    </div>
+    <main>
+      <h2>Platform Overview</h2>
 
-    <section class="grid">
-      <div class="card">
-        <h3>👨‍🎓 Students</h3>
-        <p>Student account management.</p>
-        <span class="status">Coming Soon</span>
+      <div class="notice">
+        <strong>Admin access verified.</strong>
+        Welcome to Pakistan Future Hub management.
+        Dashboard management features will be added in the next steps.
       </div>
 
-      <div class="card">
-        <h3>📄 Applications</h3>
-        <p>Review and manage student applications.</p>
-        <span class="status">Coming Soon</span>
-      </div>
+      <section class="grid">
+        <div class="card">
+          <h3>👨‍🎓 Students</h3>
+          <p>Student account management.</p>
+          <span class="status">Coming Soon</span>
+        </div>
 
-      <div class="card">
-        <h3>🎓 Opportunities</h3>
-        <p>Add and update scholarships and admissions.</p>
-        <span class="status">Coming Soon</span>
-      </div>
+        <div class="card">
+          <h3>📄 Applications</h3>
+          <p>Review and manage student applications.</p>
+          <span class="status">Coming Soon</span>
+        </div>
 
-      <div class="card">
-        <h3>📅 Deadlines</h3>
-        <p>Manage important application deadlines.</p>
-        <span class="status">Coming Soon</span>
-      </div>
+        <div class="card">
+          <h3>🎓 Opportunities</h3>
+          <p>Add and update scholarships and admissions.</p>
+          <span class="status">Coming Soon</span>
+        </div>
 
-      <div class="card">
-        <h3>🔔 Notifications</h3>
-        <p>Prepare important student updates.</p>
-        <span class="status">Coming Soon</span>
-      </div>
+        <div class="card">
+          <h3>📅 Deadlines</h3>
+          <p>Manage important application deadlines.</p>
+          <span class="status">Coming Soon</span>
+        </div>
 
-      <div class="card">
-        <h3>📊 Reports</h3>
-        <p>View platform activity and reports.</p>
-        <span class="status">Coming Soon</span>
-      </div>
-    </section>
-  </main>
+        <div class="card">
+          <h3>🔔 Notifications</h3>
+          <p>Prepare important student updates.</p>
+          <span class="status">Coming Soon</span>
+        </div>
 
-  <footer>
-    © 2026 Pakistan Future Hub
-  </footer>
+        <div class="card">
+          <h3>📊 Reports</h3>
+          <p>View platform activity and reports.</p>
+          <span class="status">Coming Soon</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>© 2026 Pakistan Future Hub</footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL =
+      "https://aililicolllpqewvzgpl.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    async function checkAdminAccess() {
+      try {
+        const { data: sessionData, error: sessionError } =
+          await supabaseClient.auth.getSession();
+
+        if (sessionError || !sessionData.session) {
+          window.location.replace("admin-login.html");
+          return;
+        }
+
+        const { data: isAdmin, error: adminError } =
+          await supabaseClient.rpc("is_admin");
+
+        if (adminError || isAdmin !== true) {
+          await supabaseClient.auth.signOut();
+          window.location.replace("admin-login.html");
+          return;
+        }
+
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+
+      } catch (error) {
+        document.getElementById("loading").textContent =
+          "Access check failed. Please try logging in again.";
+      }
+    }
+
+    document.getElementById("logoutButton").addEventListener(
+      "click", async function() {
+        await supabaseClient.auth.signOut();
+        window.location.replace("admin-login.html");
+      }
+    );
+
+    checkAdminAccess();
+  </script>
 
 </body>
 </html>
