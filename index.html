@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pakistan Future Hub helps Pakistani students discover scholarships, jobs, online courses, internships and study abroad opportunities.">
+  <meta name="theme-color" content="#073b32">
+  <title>Pakistan Future Hub | Build Your Future</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7faf9;
+      color: #18332d;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #073b32;
+      color: white;
+      padding: 18px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .logo span {
+      color: #42d6a4;
+    }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #073b32, #08765d);
+      color: white;
+      text-align: center;
+      padding: 85px 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 6vw, 52px);
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: auto;
+      color: #e0f5ed;
+      font-size: 17px;
+    }
+
+    .hero-buttons {
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 13px 23px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .primary {
+      background: #42d6a4;
+      color: #073b32;
+    }
+
+    .secondary {
+      border: 1px solid white;
+      color: white;
+    }
+
+    .section {
+      padding: 65px 6%;
+      text-align: center;
+    }
+
+    .section h2 {
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    .section-intro {
+      color: #64756f;
+      margin-bottom: 35px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      text-align: left;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      border: 1px solid #e5eeea;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+    }
+
+    .card .icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      margin-bottom: 9px;
+      color: #08765d;
+    }
+
+    .card p {
+      color: #64756f;
+      font-size: 14px;
+    }
+
+    .about {
+      background: #eaf5f0;
+    }
+
+    .cta {
+      background: #073b32;
+      color: white;
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    .cta p {
+      margin: 12px 0 24px;
+      color: #d6eee5;
+    }
+
+    footer {
+      background: #052a24;
+      color: #d6eee5;
+      padding: 28px 6%;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    footer a {
+      color: #42d6a4;
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        justify-content: center;
+      }
+
+      nav {
+        justify-content: center;
+      }
+
+      .hero {
+        padding: 65px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">Pakistan <span>Future Hub</span></div>
+
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#opportunities">Opportunities</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <h1>Build Your Future With Us</h1>
+
+      <p>
+        Discover scholarships, international study opportunities,
+        jobs, internships and online courses.
+        Your future starts with the right opportunity.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#opportunities" class="btn primary">
+          Explore Opportunities
+        </a>
+
+        <a href="#contact" class="btn secondary">
+          Get Started
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="opportunities">
+      <h2>Explore Opportunities</h2>
+
+      <p class="section-intro">
+        Find opportunities to learn, grow and achieve your goals.
+      </p>
+
+      <div class="cards">
+
+        <div class="card">
+          <div class="icon">🎓</div>
+          <h3>Scholarships</h3>
+          <p>
+            Discover scholarships in Pakistan and around the world.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="icon">🌍</div>
+          <h3>Study Abroad</h3>
+          <p>
+            Explore international universities and admission opportunities.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="icon">💼</div>
+          <h3>Jobs</h3>
+          <p>
+            Explore employment opportunities in Pakistan and internationally.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="icon">📚</div>
+          <h3>Online Courses</h3>
+          <p>
+            Find online courses and professional certificates.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="icon">🚀</div>
+          <h3>Internships</h3>
+          <p>
+            Build your experience through internship opportunities.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="icon">🏫</div>
+          <h3>Admissions</h3>
+          <p>
+            Discover university admissions and educational programs.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section about" id="about">
+      <h2>About Pakistan Future Hub</h2>
+
+      <p class="section-intro">
+        Our mission is to help Pakistani students discover
+        educational and professional opportunities.
+        From Matric and Intermediate to Bachelor's,
+        Master's, MPhil and PhD, we aim to support
+        students at every stage of their journey.
+      </p>
+    </section>
+
+    <section class="cta" id="contact">
+      <h2>Your Future Starts Today</h2>
+
+      <p>
+        Explore opportunities and take the next step
+        towards your educational and career goals.
+      </p>
+
+      <a href="mailto:pakistanfuturehub@gmail.com"
+         class="btn primary">
+        Contact Us
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      © 2026 Pakistan Future Hub. All rights reserved.
+    </p>
+
+    <p>
+      Opportunities are subject to the official
+      eligibility and selection criteria of their providers.
+    </p>
+  </footer>
+
+</body>
+</html>
