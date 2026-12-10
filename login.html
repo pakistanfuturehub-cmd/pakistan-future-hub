@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Login | Pakistan Future Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f7f4;
+      color: #18352b;
+    }
+    header {
+      background: #075c43;
+      color: white;
+      text-align: center;
+      padding: 25px 15px;
+    }
+    main {
+      max-width: 430px;
+      margin: 35px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px #00000015;
+    }
+    h2 { text-align: center; }
+    label {
+      display: block;
+      margin: 15px 0 7px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #bbb;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 13px;
+      background: #087653;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .notice {
+      background: #fff4d6;
+      padding: 12px;
+      border-radius: 7px;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Pakistan Future Hub</h1>
+    <p>Student Login</p>
+  </header>
+
+  <main>
+    <h2>Welcome Back!</h2>
+    <p style="text-align:center;">
+      Student account login
+    </p>
+
+    <div class="notice">
+      <strong>Development notice:</strong>
+      Student login is not active yet. We will connect
+      secure account authentication before launch.
+    </div>
+
+    <form onsubmit="event.preventDefault(); alert('Login is not active yet. Please check back later.');">
+      <label for="email">Email Address</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit">Login (Coming Soon)</button>
+    </form>
+
+    <p style="text-align:center;">
+      New student? Registration will be available soon.
+    </p>
+
+    <p style="text-align:center;">
+      <a href="index.html">Back to Home</a>
+    </p>
+  </main>
+
+  <footer>
+    © 2026 Pakistan Future Hub
+  </footer>
+
+</body>
+</html>
