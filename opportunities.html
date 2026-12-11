@@ -13,22 +13,24 @@ main{max-width:900px;margin:22px auto;padding:0 14px}
 .panel,.card{background:white;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 9px #00000012}
 input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccd8d0;border-radius:8px;font-size:15px}
 button{background:#137347;color:white;border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-size:15px;margin:5px 4px 5px 0}
-button:disabled{opacity:.5}
 .secondary{background:#53675d}
 .whatsapp{background:#168b50}
-.meta{color:#52675b;font-size:14px}
 .hidden{display:none}
+.meta{color:#52675b;font-size:14px}
 h2{margin-top:0}
 </style>
 </head>
 <body>
+
 <header>
 <h1>Explore Opportunities</h1>
 <p>Scholarships, admissions, jobs, courses and internships</p>
 </header>
+
 <main>
 <section class="panel">
 <input id="search" placeholder="Search opportunities..." oninput="renderOpportunities()">
+
 <label>Category</label>
 <select id="category" onchange="renderOpportunities()">
 <option value="">All Categories</option>
@@ -38,6 +40,7 @@ h2{margin-top:0}
 <option value="internship">Internships</option>
 <option value="course">Online Courses</option>
 </select>
+
 <label>Country</label>
 <select id="country" onchange="renderOpportunities()">
 <option value="">All Countries</option>
@@ -46,12 +49,14 @@ h2{margin-top:0}
 
 <div id="message" class="panel">Loading opportunities...</div>
 <div id="opportunityList"></div>
+
 <p><a href="dashboard.html">Back to Dashboard</a></p>
 </main>
 
 <script>
 const SUPABASE_URL = "https://aililicolllpqewvzgpl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
+
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let opportunities = [];
@@ -59,13 +64,18 @@ let whatsappNumber = "";
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
 async function loadPage() {
-  const {data:{session}} = await db.auth.getSession();
-  if (!session) {
+  const {data:{session}, error:sessionError} = await db.auth.getSession();
+
+  if (sessionError || !session) {
     location.href = "login.html";
     return;
   }
@@ -82,6 +92,7 @@ async function loadPage() {
     .from("opportunities")
     .select("id,title,category,country,description,eligibility,official_url,deadline")
     .eq("status","published")
+    .is("deleted_at", null)
     .order("created_at",{ascending:false});
 
   if (error) {
@@ -91,12 +102,18 @@ async function loadPage() {
   }
 
   opportunities = data || [];
-  document.getElementById("message").textContent =
-    opportunities.length ? "Available Opportunities" :
-    "No published opportunities are available yet. Please check again later.";
 
-  const countries = [...new Set(opportunities.map(o => o.country || "Worldwide"))].sort();
+  document.getElementById("message").textContent =
+    opportunities.length
+      ? "Available Opportunities"
+      : "No published opportunities are available yet. Please check again later.";
+
+  const countries = [
+    ...new Set(opportunities.map(o => o.country || "Worldwide"))
+  ].sort();
+
   const countrySelect = document.getElementById("country");
+
   countries.forEach(country => {
     const option = document.createElement("option");
     option.value = country;
@@ -115,26 +132,50 @@ function renderOpportunities() {
   const filtered = opportunities.filter(o =>
     (!category || o.category === category) &&
     (!country || (o.country || "Worldwide") === country) &&
-    [o.title,o.description,o.country,o.category].join(" ").toLowerCase().includes(search)
+    [o.title,o.description,o.country,o.category]
+      .join(" ")
+      .toLowerCase()
+      .includes(search)
   );
 
   const list = document.getElementById("opportunityList");
 
   if (!filtered.length) {
-    list.innerHTML = '<div class="panel">No matching opportunities found.</div>';
+    list.innerHTML =
+      '<div class="panel">No matching opportunities found.</div>';
     return;
   }
 
   list.innerHTML = filtered.map(o => `
     <article class="card">
       <h2>${escapeHTML(o.title)}</h2>
-      <p class="meta">🌍 Country: ${escapeHTML(o.country || "Worldwide")}</p>
-      <p class="meta">Category: ${escapeHTML(o.category)}</p>
+
+      <p class="meta">
+        🌍 Country: ${escapeHTML(o.country || "Worldwide")}
+      </p>
+
+      <p class="meta">
+        Category: ${escapeHTML(o.category)}
+      </p>
+
       <p>${escapeHTML(o.description)}</p>
-      ${o.eligibility ? `<p><b>Eligibility:</b> ${escapeHTML(o.eligibility)}</p>` : ""}
-      ${o.deadline ? `<p><b>Deadline:</b> ${escapeHTML(o.deadline)}</p>` : ""}
-      ${o.official_url ? `<p><a href="${escapeHTML(o.official_url)}" target="_blank" rel="noopener">Official Website</a></p>` : ""}
-      <button onclick="showApplyForm('${o.id}')">Apply Now</button>
+
+      ${o.eligibility
+        ? `<p><b>Eligibility:</b> ${escapeHTML(o.eligibility)}</p>`
+        : ""}
+
+      ${o.deadline
+        ? `<p><b>Deadline:</b> ${escapeHTML(o.deadline)}</p>`
+        : ""}
+
+      ${o.official_url
+        ? `<p><a href="${escapeHTML(o.official_url)}" target="_blank" rel="noopener">Official Website</a></p>`
+        : ""}
+
+      <button onclick="showApplyForm('${o.id}')">
+        Apply Now
+      </button>
+
       <div id="apply-${o.id}" class="hidden"></div>
     </article>
   `).join("");
@@ -142,13 +183,26 @@ function renderOpportunities() {
 
 function showApplyForm(id) {
   const area = document.getElementById("apply-" + id);
+
   area.classList.remove("hidden");
+
   area.innerHTML = `
     <hr>
     <h3>Application</h3>
+
     <label>Why are you interested? (Required)</label>
-    <textarea id="message-${id}" rows="4" required placeholder="Write your application message"></textarea>
-    <button onclick="submitApplication('${id}')">Submit Application</button>
+
+    <textarea
+      id="message-${id}"
+      rows="4"
+      required
+      placeholder="Write your application message">
+    </textarea>
+
+    <button onclick="submitApplication('${id}')">
+      Submit Application
+    </button>
+
     <p id="result-${id}"></p>
   `;
 }
@@ -164,6 +218,7 @@ async function submitApplication(id) {
   }
 
   const {data:{session}} = await db.auth.getSession();
+
   if (!session) {
     location.href = "login.html";
     return;
@@ -171,12 +226,16 @@ async function submitApplication(id) {
 
   result.textContent = "Submitting application...";
 
-  const {data,error} = await db.from("applications").insert({
-    student_id: session.user.id,
-    opportunity_id: id,
-    message: message,
-    status: "submitted"
-  }).select("application_number").single();
+  const {data,error} = await db
+    .from("applications")
+    .insert({
+      student_id: session.user.id,
+      opportunity_id: id,
+      message: message,
+      status: "submitted"
+    })
+    .select("application_number")
+    .single();
 
   if (error) {
     result.textContent = error.code === "23505"
@@ -189,9 +248,21 @@ async function submitApplication(id) {
     <p><b>Application submitted successfully!</b></p>
     <p>Application Number: ${escapeHTML(data.application_number)}</p>
     <p>WhatsApp par apni application ke baare mein rabta karein:</p>
-    <button class="whatsapp" onclick="openWhatsApp('${id}','English',${Number(data.application_number)})">English</button>
-    <button class="whatsapp" onclick="openWhatsApp('${id}','Urdu',${Number(data.application_number)})">اردو</button>
-    <button class="whatsapp" onclick="openWhatsApp('${id}','Roman Urdu',${Number(data.application_number)})">Roman Urdu</button>
+
+    <button class="whatsapp"
+      onclick="openWhatsApp('${id}','English',${Number(data.application_number)})">
+      English
+    </button>
+
+    <button class="whatsapp"
+      onclick="openWhatsApp('${id}','Urdu',${Number(data.application_number)})">
+      اردو
+    </button>
+
+    <button class="whatsapp"
+      onclick="openWhatsApp('${id}','Roman Urdu',${Number(data.application_number)})">
+      Roman Urdu
+    </button>
   `;
 }
 
@@ -202,6 +273,12 @@ function openWhatsApp(id, language, applicationNumber) {
   }
 
   const opportunity = opportunities.find(o => o.id === id);
+
+  if (!opportunity) {
+    alert("Opportunity not found.");
+    return;
+  }
+
   let message;
 
   if (language === "Urdu") {
@@ -213,7 +290,11 @@ function openWhatsApp(id, language, applicationNumber) {
   }
 
   const number = whatsappNumber.replace(/\D/g,"");
-  window.open("https://wa.me/" + number + "?text=" + encodeURIComponent(message),"_blank");
+
+  window.open(
+    "https://wa.me/" + number + "?text=" + encodeURIComponent(message),
+    "_blank"
+  );
 }
 
 loadPage();
