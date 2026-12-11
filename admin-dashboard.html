@@ -1,502 +1,466 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Dashboard | Pakistan Future Hub</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f7f4;color:#18352a}
-header{background:#075c3b;color:white;padding:20px}
-main{max-width:1100px;margin:22px auto;padding:0 14px}
-.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 9px #0001}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.stat{background:#e5f4eb;padding:18px;border-radius:10px}
-.stat strong{display:block;font-size:27px;color:#075c3b;margin-top:8px}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #cbd8d0;border-radius:7px;font-size:15px}
-textarea{min-height:85px}
-button{background:#087548;color:white;border:0;padding:11px 17px;border-radius:7px;font-size:14px;cursor:pointer;margin:4px}
-button.secondary{background:#52665b}
-button.danger{background:#a83232}
-button.restore{background:#1766a0}
-button.edit{background:#b47716}
-.item{border:1px solid #dce6df;padding:14px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
-.item h3{margin:0 0 8px}
-.small{font-size:13px;color:#52665b}
-#message{padding:12px;border-radius:7px;margin:12px 0;display:none}
-a{color:#087548}
-h2{color:#075c3b}
-.hidden{display:none}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Pakistan Future Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:#18332a}
+    header{background:#075b43;color:#fff;padding:18px 16px}
+    header h1{margin:0 0 6px;font-size:22px}
+    header p{margin:0;font-size:14px}
+    main{max-width:1050px;margin:20px auto;padding:0 14px 40px}
+    .topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .card{background:#fff;border:1px solid #dce8e1;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #18332a0a}
+    h2{font-size:19px;margin:0 0 14px;color:#075b43}
+    h3{font-size:16px;margin:18px 0 10px}
+    label{display:block;font-weight:bold;font-size:13px;margin:10px 0 5px}
+    input,select,textarea{width:100%;padding:11px;border:1px solid #cbd9d1;border-radius:8px;font:inherit;background:#fff}
+    textarea{min-height:90px;resize:vertical}
+    button{border:0;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer;background:#087653;color:white;margin:5px 4px 5px 0}
+    button.secondary{background:#e8f1ec;color:#174b38}
+    button.danger{background:#b42318}
+    button.warning{background:#9a6700}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+    .stat{background:#eef7f1;border-radius:10px;padding:14px}
+    .stat strong{display:block;font-size:25px;color:#075b43}
+    .muted{color:#61746a;font-size:13px}
+    .msg{padding:10px;border-radius:8px;margin:10px 0;display:none;white-space:pre-wrap}
+    .ok{background:#e5f6eb;color:#17643b}
+    .err{background:#ffebe9;color:#a21b13}
+    .item{border:1px solid #dce8e1;border-radius:9px;padding:12px;margin:10px 0}
+    .item h3{margin:0 0 7px}
+    .item p{margin:5px 0;line-height:1.45;overflow-wrap:anywhere}
+    .actions{margin-top:8px}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .hidden{display:none!important}
+    .pill{display:inline-block;background:#edf5ef;color:#24553e;border-radius:20px;padding:4px 8px;font-size:12px;margin:2px}
+    hr{border:0;border-top:1px solid #e2ebe5;margin:16px 0}
+    @media(max-width:600px){.two{grid-template-columns:1fr}header h1{font-size:20px}}
+  </style>
 </head>
 <body>
 <header>
-<h1>Pakistan Future Hub</h1>
-<p>Admin Dashboard</p>
-<button class="secondary" onclick="logout()">Logout</button>
+  <h1>Pakistan Future Hub — Admin Dashboard</h1>
+  <p>Manage opportunities, student applications, automatic submissions and WhatsApp settings.</p>
 </header>
 
 <main>
-<div id="message"></div>
+  <div class="topbar">
+    <div class="muted" id="adminStatus">Checking admin access...</div>
+    <div>
+      <button class="secondary" onclick="refreshAll()">Refresh Dashboard</button>
+      <button class="danger" onclick="logout()">Logout</button>
+    </div>
+  </div>
 
-<section class="card">
-<h2>Dashboard Overview</h2>
-<div class="stats">
-<div class="stat">Students<strong id="studentCount">-</strong></div>
-<div class="stat">Applications<strong id="applicationCount">-</strong></div>
-<div class="stat">Active Opportunities<strong id="opportunityCount">-</strong></div>
-<div class="stat">Pending Review<strong id="pendingCount">-</strong></div>
-</div>
-</section>
+  <div id="pageMessage" class="msg"></div>
 
-<section class="card">
-<h2>WhatsApp Number Settings</h2>
-<p class="small">Country code ke saath number enter karein.</p>
-<input id="whatsappNumber" type="tel" placeholder="Example: 923001234567">
-<button onclick="saveWhatsApp()">Save WhatsApp Number</button>
-<p id="whatsappStatus" class="small"></p>
-</section>
+  <section class="card">
+    <h2>Dashboard Overview</h2>
+    <div class="grid">
+      <div class="stat"><strong id="studentsCount">0</strong><span>Registered Students</span></div>
+      <div class="stat"><strong id="applicationsCount">0</strong><span>Applications</span></div>
+      <div class="stat"><strong id="opportunitiesCount">0</strong><span>Active Opportunities</span></div>
+      <div class="stat"><strong id="pendingCount">0</strong><span>Pending Review</span></div>
+    </div>
+  </section>
 
-<section class="card">
-<h2>Add New Opportunity</h2>
-<form id="opportunityForm">
-<label>Opportunity Title</label>
-<input id="title" required>
-<label>Category</label>
-<select id="category" required>
-<option value="">Select Category</option>
-<option value="scholarship">Scholarship</option>
-<option value="admission">Admission</option>
-<option value="job">Job</option>
-<option value="course">Online Course</option>
-<option value="internship">Internship</option>
-</select>
-<label>Country</label>
-<select id="country" required>
-<option value="">Select Country</option>
-<option>Pakistan</option>
-<option>Saudi Arabia</option>
-<option>United Arab Emirates</option>
-<option>United Kingdom</option>
-<option>United States</option>
-<option>Canada</option>
-<option>Australia</option>
-<option>Germany</option>
-<option>Turkey</option>
-<option>China</option>
-<option>Japan</option>
-<option>Malaysia</option>
-<option>Qatar</option>
-<option>Oman</option>
-<option>Kuwait</option>
-<option>Other</option>
-<option>Worldwide</option>
-</select>
-<label>Description</label>
-<textarea id="description"></textarea>
-<label>Eligibility</label>
-<textarea id="eligibility"></textarea>
-<label>Official Website / Apply Link</label>
-<input id="officialUrl" type="url" placeholder="https://example.com">
-<label>Deadline</label>
-<input id="deadline" type="date">
-<label>Publication Status</label>
-<select id="newStatus">
-<option value="draft">Draft</option>
-<option value="published">Published</option>
-<option value="closed">Closed</option>
-</select>
-<button type="submit">Add Opportunity</button>
-</form>
-</section>
+  <section class="card">
+    <h2>WhatsApp Contact Number</h2>
+    <p class="muted">Students will see the WhatsApp contact option after submitting an application. Enter country code and number without + or leading zero. Example: 923001234567</p>
+    <label for="whatsappNumber">WhatsApp number</label>
+    <input id="whatsappNumber" type="tel" placeholder="923001234567">
+    <button onclick="saveWhatsApp()">Save WhatsApp Number</button>
+    <div id="whatsappMessage" class="msg"></div>
+  </section>
 
-<section class="card">
-<h2>Edit Opportunity</h2>
-<p class="small">Manage Opportunities mein Edit button dabane ke baad yahan details change karein.</p>
-<form id="editForm" class="hidden">
-<input type="hidden" id="editId">
-<label>Opportunity Title</label>
-<input id="editTitle" required>
-<label>Category</label>
-<select id="editCategory" required>
-<option value="scholarship">Scholarship</option>
-<option value="admission">Admission</option>
-<option value="job">Job</option>
-<option value="course">Online Course</option>
-<option value="internship">Internship</option>
-</select>
-<label>Country</label>
-<select id="editCountry" required>
-<option>Pakistan</option>
-<option>Saudi Arabia</option>
-<option>United Arab Emirates</option>
-<option>United Kingdom</option>
-<option>United States</option>
-<option>Canada</option>
-<option>Australia</option>
-<option>Germany</option>
-<option>Turkey</option>
-<option>China</option>
-<option>Japan</option>
-<option>Malaysia</option>
-<option>Qatar</option>
-<option>Oman</option>
-<option>Kuwait</option>
-<option>Other</option>
-<option>Worldwide</option>
-</select>
-<label>Description</label>
-<textarea id="editDescription"></textarea>
-<label>Eligibility</label>
-<textarea id="editEligibility"></textarea>
-<label>Official Website / Apply Link</label>
-<input id="editOfficialUrl" type="url">
-<label>Deadline</label>
-<input id="editDeadline" type="date">
-<label>Status</label>
-<select id="editStatus">
-<option value="draft">Draft</option>
-<option value="published">Published</option>
-<option value="closed">Closed</option>
-</select>
-<button type="submit">Save Changes</button>
-<button type="button" class="secondary" onclick="cancelEdit()">Cancel</button>
-</form>
-<p id="editHelp" class="small">Abhi koi opportunity edit ke liye select nahi ki gayi.</p>
-</section>
+  <section class="card">
+    <h2 id="opportunityFormHeading">Add New Opportunity</h2>
+    <form id="opportunityForm">
+      <input type="hidden" id="editingId">
+      <label for="title">Opportunity title *</label>
+      <input id="title" required maxlength="250" placeholder="Example: Fully Funded Scholarship 2027">
+      <div class="two">
+        <div>
+          <label for="category">Category *</label>
+          <select id="category" required>
+            <option value="">Select category</option>
+            <option value="scholarship">Scholarship</option>
+            <option value="admission">University Admission</option>
+            <option value="job">Job</option>
+            <option value="internship">Internship</option>
+            <option value="course">Online Course</option>
+          </select>
+        </div>
+        <div>
+          <label for="country">Country *</label>
+          <select id="country" required>
+            <option value="">Select country</option>
+            <option>Pakistan</option><option>Saudi Arabia</option><option>United Arab Emirates</option>
+            <option>United Kingdom</option><option>United States</option><option>Canada</option>
+            <option>Australia</option><option>Germany</option><option>Turkey</option><option>China</option>
+            <option>Japan</option><option>Malaysia</option><option>Qatar</option><option>Oman</option>
+            <option>Kuwait</option><option>Other</option><option>Worldwide</option>
+          </select>
+        </div>
+      </div>
+      <label for="description">Description</label>
+      <textarea id="description" placeholder="Explain this opportunity"></textarea>
+      <label for="eligibility">Eligibility</label>
+      <textarea id="eligibility" placeholder="Who can apply?"></textarea>
+      <div class="two">
+        <div>
+          <label for="officialUrl">Official application URL</label>
+          <input id="officialUrl" type="url" placeholder="https://example.com">
+        </div>
+        <div>
+          <label for="deadline">Deadline</label>
+          <input id="deadline" type="date">
+        </div>
+      </div>
+      <label for="status">Publication status</label>
+      <select id="status">
+        <option value="draft">Draft</option>
+        <option value="published">Published</option>
+        <option value="closed">Closed</option>
+      </select>
+      <button type="submit" id="saveOpportunityButton">Add Opportunity</button>
+      <button type="button" class="secondary hidden" id="cancelEditButton" onclick="cancelEdit()">Cancel Edit</button>
+      <div id="opportunityMessage" class="msg"></div>
+    </form>
+  </section>
 
-<section class="card">
-<h2>Manage Opportunities</h2>
-<button onclick="loadOpportunities()">Refresh</button>
-<div id="opportunitiesList">Loading...</div>
-</section>
+  <section class="card">
+    <h2>Manage Published / Draft Opportunities</h2>
+    <p class="muted">Edit details, change status, or move an opportunity to the Recycle Bin. Moving to Trash preserves existing student applications.</p>
+    <div id="opportunitiesList">Loading opportunities...</div>
+  </section>
 
-<section class="card">
-<h2>Recycle Bin - Deleted Opportunities</h2>
-<p class="small">Deleted opportunities yahan se Restore ho sakti hain.</p>
-<button onclick="loadTrash()">Refresh Recycle Bin</button>
-<div id="trashList">Loading...</div>
-</section>
+  <section class="card">
+    <h2>Automatic Opportunities — Pending Review</h2>
+    <p class="muted">Items collected from connected official sources will appear here for your approval. The automatic collector must be configured separately before this inbox receives items.</p>
+    <div id="inboxList">Loading inbox...</div>
+  </section>
 
-<section class="card">
-<h2>Automatic Opportunities - Pending Review</h2>
-<button onclick="loadInbox()">Refresh Pending Opportunities</button>
-<div id="inboxList">Loading...</div>
-</section>
+  <section class="card">
+    <h2>Recycle Bin</h2>
+    <p class="muted">Restore an opportunity if it was moved to Trash by mistake.</p>
+    <div id="trashList">Loading recycle bin...</div>
+  </section>
 
-<section class="card">
-<h2>Student Applications</h2>
-<button onclick="loadApplications()">Refresh Applications</button>
-<div id="applicationsList">Loading...</div>
-</section>
+  <section class="card">
+    <h2>Student Applications</h2>
+    <div id="applicationsList">Loading applications...</div>
+  </section>
 </main>
 
 <script>
-const SUPABASE_URL="https://aililicolllpqewvzgpl.supabase.co";
-const SUPABASE_KEY="sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const SUPABASE_URL = "https://aililicolllpqewvzgpl.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-function showMessage(text,error=false){
- const box=document.getElementById("message");
- box.style.display="block";
- box.style.background=error?"#ffe5e5":"#e1f5e8";
- box.style.color=error?"#8b2222":"#075c3b";
- box.textContent=text;
-}
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- })[c]);
-}
-function safeLink(value){
- try{
-  const u=new URL(value);
-  if(u.protocol==="https:"||u.protocol==="http:")return u.href;
- }catch(e){}
- return "";
-}
-async function checkAdmin(){
- const {data:{session},error}=await db.auth.getSession();
- if(error||!session){
-  location.href="admin-login.html";
-  return false;
- }
- const {data,error:adminError}=await db.rpc("is_admin");
- if(adminError||data!==true){
-  await db.auth.signOut();
-  alert("Admin access denied.");
-  location.href="admin-login.html";
-  return false;
- }
- return true;
-}
-async function logout(){
- await db.auth.signOut();
- location.href="admin-login.html";
-}
+  function showMessage(id, text, success=true) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = "msg " + (success ? "ok" : "err");
+    el.style.display = "block";
+  }
+  function hideMessage(id) {
+    const el = document.getElementById(id);
+    el.style.display = "none";
+    el.textContent = "";
+  }
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+  }
+  function niceCategory(value) {
+    return ({scholarship:"Scholarship",admission:"University Admission",job:"Job",internship:"Internship",course:"Online Course"})[value] || value || "—";
+  }
+  function safeDate(value) {
+    return value ? escapeHtml(value) : "Not specified";
+  }
 
-async function loadWhatsApp(){
- const {data,error}=await db.from("whatsapp_settings")
-  .select("whatsapp_number").eq("id",true).maybeSingle();
- if(error){
-  document.getElementById("whatsappStatus").textContent=error.message;
-  return;
- }
- document.getElementById("whatsappNumber").value=data?.whatsapp_number||"";
- document.getElementById("whatsappStatus").textContent=
-  data?.whatsapp_number?"Saved number loaded.":"No number saved yet.";
-}
-async function saveWhatsApp(){
- const input=document.getElementById("whatsappNumber");
- const number=input.value.replace(/\D/g,"");
- const status=document.getElementById("whatsappStatus");
- if(number.length<10||number.length>15){
-  status.textContent="Enter a valid number with country code.";
-  return;
- }
- const {error}=await db.from("whatsapp_settings").upsert({
-  id:true,whatsapp_number:number,updated_at:new Date().toISOString()
- },{onConflict:"id"});
- if(error){status.textContent="Error: "+error.message;return;}
- input.value=number;
- status.textContent="WhatsApp number saved successfully!";
-}
+  async function requireAdmin() {
+    const { data:{session}, error } = await db.auth.getSession();
+    if (error || !session) {
+      location.href = "admin-login.html";
+      return false;
+    }
+    const { data:isAdmin, error:adminError } = await db.rpc("is_admin");
+    if (adminError || !isAdmin) {
+      document.getElementById("adminStatus").textContent = "Access denied: this account is not an administrator.";
+      await db.auth.signOut();
+      setTimeout(() => location.href = "admin-login.html", 1800);
+      return false;
+    }
+    document.getElementById("adminStatus").textContent = "Signed in as administrator";
+    return true;
+  }
 
-document.getElementById("opportunityForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const record={
-  title:document.getElementById("title").value.trim(),
-  category:document.getElementById("category").value,
-  country:document.getElementById("country").value,
-  description:document.getElementById("description").value.trim(),
-  eligibility:document.getElementById("eligibility").value.trim(),
-  official_url:document.getElementById("officialUrl").value.trim()||null,
-  deadline:document.getElementById("deadline").value||null,
-  status:document.getElementById("newStatus").value
- };
- const {error}=await db.from("opportunities").insert(record);
- if(error){showMessage("Error: "+error.message,true);return;}
- showMessage("Opportunity added successfully!");
- e.target.reset();
- await loadOpportunities();
- await loadStats();
-});
+  async function logout() {
+    await db.auth.signOut();
+    location.href = "admin-login.html";
+  }
 
-async function loadStats(){
- const [s,a,o,p]=await Promise.all([
-  db.from("profiles").select("id",{count:"exact",head:true}),
-  db.from("applications").select("id",{count:"exact",head:true}),
-  db.from("opportunities").select("id",{count:"exact",head:true}).is("deleted_at",null),
-  db.from("opportunity_inbox").select("id",{count:"exact",head:true}).eq("review_status","pending_review")
- ]);
- document.getElementById("studentCount").textContent=s.error?"Error":s.count;
- document.getElementById("applicationCount").textContent=a.error?"Error":a.count;
- document.getElementById("opportunityCount").textContent=o.error?"Error":o.count;
- document.getElementById("pendingCount").textContent=p.error?"Error":p.count;
-}
+  async function refreshAll() {
+    hideMessage("pageMessage");
+    await Promise.all([
+      loadStats(), loadWhatsApp(), loadOpportunities(), loadInbox(),
+      loadTrash(), loadApplications()
+    ]);
+  }
 
-async function loadOpportunities(){
- const box=document.getElementById("opportunitiesList");
- box.textContent="Loading...";
- const {data,error}=await db.from("opportunities").select("*")
-  .is("deleted_at",null).order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return;}
- if(!data?.length){box.textContent="No active opportunities.";return;}
- box.innerHTML=data.map(item=>{
-  const link=safeLink(item.official_url);
-  return `<div class="item">
-   <h3>${escapeHTML(item.title)}</h3>
-   <p>Category: ${escapeHTML(item.category)}</p>
-   <p>Country: ${escapeHTML(item.country||"Pakistan")}</p>
-   <p>Status: <b>${escapeHTML(item.status)}</b></p>
-   <p>Deadline: ${escapeHTML(item.deadline||"Not set")}</p>
-   ${link?`<p><a href="${escapeHTML(link)}" target="_blank" rel="noopener">Official Link</a></p>`:""}
-   <button class="edit" onclick="startEdit('${escapeHTML(item.id)}')">Edit Opportunity</button>
-   <label>Change Status</label>
-   <select id="status-${escapeHTML(item.id)}">
-    <option value="draft" ${item.status==="draft"?"selected":""}>Draft</option>
-    <option value="published" ${item.status==="published"?"selected":""}>Published</option>
-    <option value="closed" ${item.status==="closed"?"selected":""}>Closed</option>
-   </select>
-   <button onclick="updateOpportunity('${escapeHTML(item.id)}')">Save Status</button>
-   <button class="danger" onclick="moveToTrash('${escapeHTML(item.id)}')">Delete / Move to Recycle Bin</button>
-  </div>`;
- }).join("");
-}
+  async function loadStats() {
+    const [students, apps, opps, inbox] = await Promise.all([
+      db.from("profiles").select("id", {count:"exact",head:true}),
+      db.from("applications").select("id", {count:"exact",head:true}),
+      db.from("opportunities").select("id", {count:"exact",head:true}).is("deleted_at", null),
+      db.from("opportunity_inbox").select("id", {count:"exact",head:true}).eq("review_status","pending_review")
+    ]);
+    document.getElementById("studentsCount").textContent = students.count ?? "—";
+    document.getElementById("applicationsCount").textContent = apps.count ?? "—";
+    document.getElementById("opportunitiesCount").textContent = opps.count ?? "—";
+    document.getElementById("pendingCount").textContent = inbox.count ?? "—";
+  }
 
-async function startEdit(id){
- const {data:item,error}=await db.from("opportunities").select("*")
-  .eq("id",id).is("deleted_at",null).single();
- if(error){showMessage("Could not load opportunity: "+error.message,true);return;}
- document.getElementById("editId").value=item.id;
- document.getElementById("editTitle").value=item.title||"";
- document.getElementById("editCategory").value=item.category||"scholarship";
- document.getElementById("editCountry").value=item.country||"Worldwide";
- document.getElementById("editDescription").value=item.description||"";
- document.getElementById("editEligibility").value=item.eligibility||"";
- document.getElementById("editOfficialUrl").value=item.official_url||"";
- document.getElementById("editDeadline").value=item.deadline||"";
- document.getElementById("editStatus").value=item.status||"draft";
- document.getElementById("editForm").classList.remove("hidden");
- document.getElementById("editHelp").textContent="Editing: "+item.title;
- document.getElementById("editForm").scrollIntoView({behavior:"smooth"});
-}
+  async function loadWhatsApp() {
+    const {data,error} = await db.from("whatsapp_settings").select("whatsapp_number").eq("id",true).maybeSingle();
+    if (!error && data) document.getElementById("whatsappNumber").value = data.whatsapp_number || "";
+  }
 
-function cancelEdit(){
- document.getElementById("editForm").classList.add("hidden");
- document.getElementById("editForm").reset();
- document.getElementById("editHelp").textContent="Abhi koi opportunity edit ke liye select nahi ki gayi.";
-}
+  async function saveWhatsApp() {
+    hideMessage("whatsappMessage");
+    const number = document.getElementById("whatsappNumber").value.trim().replace(/\D/g,"");
+    if (number.length < 10) {
+      showMessage("whatsappMessage","Please enter a valid WhatsApp number with country code.",false);
+      return;
+    }
+    const {error} = await db.from("whatsapp_settings").upsert({
+      id:true, whatsapp_number:number, updated_at:new Date().toISOString()
+    },{onConflict:"id"});
+    if (error) showMessage("whatsappMessage","Could not save: " + error.message,false);
+    else showMessage("whatsappMessage","WhatsApp number saved successfully.");
+  }
 
-document.getElementById("editForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const id=document.getElementById("editId").value;
- const changes={
-  title:document.getElementById("editTitle").value.trim(),
-  category:document.getElementById("editCategory").value,
-  country:document.getElementById("editCountry").value,
-  description:document.getElementById("editDescription").value.trim(),
-  eligibility:document.getElementById("editEligibility").value.trim(),
-  official_url:document.getElementById("editOfficialUrl").value.trim()||null,
-  deadline:document.getElementById("editDeadline").value||null,
-  status:document.getElementById("editStatus").value
- };
- const {error}=await db.from("opportunities").update(changes)
-  .eq("id",id).is("deleted_at",null);
- if(error){showMessage("Update error: "+error.message,true);return;}
- showMessage("Opportunity successfully updated!");
- cancelEdit();
- await loadOpportunities();
- await loadStats();
-});
+  document.getElementById("opportunityForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    hideMessage("opportunityMessage");
+    const editingId = document.getElementById("editingId").value;
+    const record = {
+      title:document.getElementById("title").value.trim(),
+      category:document.getElementById("category").value,
+      country:document.getElementById("country").value,
+      description:document.getElementById("description").value.trim(),
+      eligibility:document.getElementById("eligibility").value.trim(),
+      official_url:document.getElementById("officialUrl").value.trim() || null,
+      deadline:document.getElementById("deadline").value || null,
+      status:document.getElementById("status").value
+    };
+    if (!record.title || !record.category || !record.country) {
+      showMessage("opportunityMessage","Please fill in title, category and country.",false);
+      return;
+    }
+    const button = document.getElementById("saveOpportunityButton");
+    button.disabled = true;
+    const result = editingId
+      ? await db.from("opportunities").update(record).eq("id",editingId).is("deleted_at",null)
+      : await db.from("opportunities").insert(record);
+    button.disabled = false;
+    if (result.error) {
+      showMessage("opportunityMessage","Error: " + result.error.message,false);
+      return;
+    }
+    showMessage("opportunityMessage",editingId ? "Opportunity updated successfully." : "Opportunity added successfully.");
+    resetOpportunityForm();
+    await refreshAll();
+  });
 
-async function updateOpportunity(id){
- const status=document.getElementById("status-"+id).value;
- const {error}=await db.from("opportunities").update({status}).eq("id",id);
- if(error){showMessage(error.message,true);return;}
- showMessage("Opportunity status updated.");
- await loadOpportunities();
- await loadStats();
-}
+  function resetOpportunityForm() {
+    document.getElementById("opportunityForm").reset();
+    document.getElementById("editingId").value = "";
+    document.getElementById("opportunityFormHeading").textContent = "Add New Opportunity";
+    document.getElementById("saveOpportunityButton").textContent = "Add Opportunity";
+    document.getElementById("cancelEditButton").classList.add("hidden");
+  }
+  function cancelEdit() { resetOpportunityForm(); hideMessage("opportunityMessage"); }
 
-async function moveToTrash(id){
- if(!confirm("Is opportunity ko Recycle Bin mein bhejna hai?"))return;
- const {error}=await db.from("opportunities")
-  .update({deleted_at:new Date().toISOString()}).eq("id",id);
- if(error){showMessage("Delete error: "+error.message,true);return;}
- showMessage("Opportunity Recycle Bin mein chali gayi.");
- await loadOpportunities();
- await loadTrash();
- await loadStats();
-}
+  async function startEdit(id) {
+    const {data,error} = await db.from("opportunities").select("*").eq("id",id).is("deleted_at",null).single();
+    if (error || !data) {
+      showMessage("pageMessage","Could not load opportunity for editing: " + (error?.message || "Record not found."),false);
+      return;
+    }
+    document.getElementById("editingId").value = data.id;
+    document.getElementById("title").value = data.title || "";
+    document.getElementById("category").value = data.category || "";
+    document.getElementById("country").value = data.country || "";
+    document.getElementById("description").value = data.description || "";
+    document.getElementById("eligibility").value = data.eligibility || "";
+    document.getElementById("officialUrl").value = data.official_url || "";
+    document.getElementById("deadline").value = data.deadline || "";
+    document.getElementById("status").value = data.status || "draft";
+    document.getElementById("opportunityFormHeading").textContent = "Edit Opportunity";
+    document.getElementById("saveOpportunityButton").textContent = "Save Changes";
+    document.getElementById("cancelEditButton").classList.remove("hidden");
+    hideMessage("opportunityMessage");
+    document.getElementById("opportunityFormHeading").scrollIntoView({behavior:"smooth"});
+  }
 
-async function loadTrash(){
- const box=document.getElementById("trashList");
- box.textContent="Loading...";
- const {data,error}=await db.from("opportunities").select("*")
-  .not("deleted_at","is",null).order("deleted_at",{ascending:false});
- if(error){box.textContent=error.message;return;}
- if(!data?.length){box.textContent="Recycle Bin is empty.";return;}
- box.innerHTML=data.map(item=>`
-  <div class="item">
-   <h3>${escapeHTML(item.title)}</h3>
-   <p>Country: ${escapeHTML(item.country||"Pakistan")}</p>
-   <p>Category: ${escapeHTML(item.category)}</p>
-   <p>Deleted: ${escapeHTML(item.deleted_at)}</p>
-   <button class="restore" onclick="restoreOpportunity('${escapeHTML(item.id)}')">Restore Opportunity</button>
-  </div>
- `).join("");
-}
-async function restoreOpportunity(id){
- if(!confirm("Is opportunity ko wapas active karna hai?"))return;
- const {error}=await db.from("opportunities")
-  .update({deleted_at:null}).eq("id",id);
- if(error){showMessage("Restore error: "+error.message,true);return;}
- showMessage("Opportunity restored successfully.");
- await loadOpportunities();
- await loadTrash();
- await loadStats();
-}
+  async function loadOpportunities() {
+    const box = document.getElementById("opportunitiesList");
+    const {data,error} = await db.from("opportunities")
+      .select("id,title,category,country,description,eligibility,official_url,deadline,status,created_at")
+      .is("deleted_at",null).order("created_at",{ascending:false});
+    if (error) { box.textContent = "Could not load opportunities: " + error.message; return; }
+    if (!data?.length) { box.innerHTML = '<p class="muted">No opportunities have been added yet.</p>'; return; }
+    box.innerHTML = data.map(o => `
+      <div class="item">
+        <h3>${escapeHtml(o.title)}</h3>
+        <span class="pill">${escapeHtml(niceCategory(o.category))}</span>
+        <span class="pill">${escapeHtml(o.country || "—")}</span>
+        <span class="pill">${escapeHtml(o.status)}</span>
+        <p>${escapeHtml(o.description || "No description")}</p>
+        <p><b>Deadline:</b> ${safeDate(o.deadline)}</p>
+        ${o.official_url ? `<p><a href="${escapeHtml(o.official_url)}" target="_blank" rel="noopener">Official link</a></p>` : ""}
+        <div class="actions">
+          <button onclick="startEdit('${o.id}')">Edit Opportunity</button>
+          <button class="warning" onclick="changeStatus('${o.id}','published')">Publish</button>
+          <button class="secondary" onclick="changeStatus('${o.id}','draft')">Make Draft</button>
+          <button class="danger" onclick="moveToTrash('${o.id}')">Move to Trash</button>
+        </div>
+      </div>`).join("");
+  }
 
-async function loadInbox(){
- const box=document.getElementById("inboxList");
- box.textContent="Loading...";
- const {data,error}=await db.from("opportunity_inbox")
-  .select("*").eq("review_status","pending_review")
-  .order("discovered_at",{ascending:false});
- if(error){box.textContent="Inbox error: "+error.message;return;}
- if(!data?.length){box.textContent="No opportunities waiting for review.";return;}
- box.innerHTML=data.map(item=>{
-  const link=safeLink(item.official_url);
-  return `<div class="item">
-   <h3>${escapeHTML(item.title)}</h3>
-   <p>Category: ${escapeHTML(item.category)}</p>
-   <p>Country: ${escapeHTML(item.country)}</p>
-   <p>Source: ${escapeHTML(item.source_name)}</p>
-   <p>${escapeHTML(item.description||"")}</p>
-   <p>Eligibility: ${escapeHTML(item.eligibility||"Not specified")}</p>
-   <p>Deadline: ${escapeHTML(item.deadline||"Not specified")}</p>
-   ${link?`<p><a href="${escapeHTML(link)}" target="_blank" rel="noopener">Check Official Opportunity</a></p>`:""}
-   <button onclick="approveInbox('${escapeHTML(item.id)}')">Approve & Publish</button>
-   <button class="danger" onclick="rejectInbox('${escapeHTML(item.id)}')">Reject</button>
-  </div>`;
- }).join("");
-}
-async function approveInbox(id){
- const {data:item,error:readError}=await db.from("opportunity_inbox")
-  .select("*").eq("id",id).eq("review_status","pending_review").single();
- if(readError){showMessage(readError.message,true);return;}
- const {error:insertError}=await db.from("opportunities").insert({
-  title:item.title,category:item.category,country:item.country||"Worldwide",
-  description:item.description,eligibility:item.eligibility,
-  official_url:item.official_url,deadline:item.deadline,status:"published"
- });
- if(insertError){showMessage("Publish error: "+insertError.message,true);return;}
- const {error:updateError}=await db.from("opportunity_inbox")
-  .update({review_status:"approved"}).eq("id",id);
- if(updateError){showMessage("Published, but inbox status update failed: "+updateError.message,true);return;}
- showMessage("Opportunity approved and published.");
- await loadInbox();
- await loadOpportunities();
- await loadStats();
-}
-async function rejectInbox(id){
- const {error}=await db.from("opportunity_inbox")
-  .update({review_status:"rejected"}).eq("id",id);
- if(error){showMessage(error.message,true);return;}
- showMessage("Opportunity rejected.");
- await loadInbox();
- await loadStats();
-}
+  async function changeStatus(id,status) {
+    const {error} = await db.from("opportunities").update({status}).eq("id",id).is("deleted_at",null);
+    if (error) showMessage("pageMessage","Could not update status: " + error.message,false);
+    else { showMessage("pageMessage","Opportunity status updated."); await refreshAll(); }
+  }
 
-async function loadApplications(){
- const box=document.getElementById("applicationsList");
- box.textContent="Loading...";
- const {data,error}=await db.from("applications")
-  .select("id,application_number,student_id,opportunity_id,message,status,created_at")
-  .order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return;}
- if(!data?.length){box.textContent="No student applications yet.";return;}
- box.innerHTML=data.map(item=>`
-  <div class="item">
-   <h3>Application #${escapeHTML(item.application_number)}</h3>
-   <p>Student ID: ${escapeHTML(item.student_id)}</p>
-   <p>Opportunity ID: ${escapeHTML(item.opportunity_id)}</p>
-   <p>Message: ${escapeHTML(item.message||"No message")}</p>
-   <p>Submitted: ${escapeHTML(item.created_at)}</p>
-   <p>Status: <b>${escapeHTML(item.status)}</b></p>
-   <label>Update Application Status</label>
-   <select id="application-${escapeHTML(item.id)}">
-    <option value="submitted" ${item.status==="submitted"?"selected":""}>Submitted</option>
-    <option value="under_review" ${item.status==="under_review"?"selected":""}>Under Review</option>
-    <option value="more_information_required" ${item.status==="more_information_required"?"selected":""}>More Information Required</option>
-    <option value="completed" ${item.status==="completed"?"selected":""}>Completed</option>
-   </select>
-   <button onclick="updateApplication('${escapeHTML(item.id)}')">Update Status</button>
-  </div>
- `).join("");
-}
-async function updateApplication(id){
- const status=document.getElementById("application-"+id).value;
- co
+  async function moveToTrash(id) {
+    if (!confirm("Move this opportunity to Recycle Bin? Existing applications will be preserved.")) return;
+    const {error} = await db.from("opportunities").update({deleted_at:new Date().toISOString()}).eq("id",id).is("deleted_at",null);
+    if (error) showMessage("pageMessage","Could not move to Trash: " + error.message,false);
+    else { showMessage("pageMessage","Opportunity moved to Recycle Bin."); await refreshAll(); }
+  }
+
+  async function loadTrash() {
+    const box = document.getElementById("trashList");
+    const {data,error} = await db.from("opportunities")
+      .select("id,title,category,country,deleted_at").not("deleted_at","is",null)
+      .order("deleted_at",{ascending:false});
+    if (error) { box.textContent = "Could not load Recycle Bin: " + error.message; return; }
+    if (!data?.length) { box.innerHTML = '<p class="muted">Recycle Bin is empty.</p>'; return; }
+    box.innerHTML = data.map(o => `
+      <div class="item">
+        <h3>${escapeHtml(o.title)}</h3>
+        <p>${escapeHtml(niceCategory(o.category))} · ${escapeHtml(o.country || "")}</p>
+        <button onclick="restoreOpportunity('${o.id}')">Restore</button>
+      </div>`).join("");
+  }
+
+  async function restoreOpportunity(id) {
+    const {error} = await db.from("opportunities").update({deleted_at:null}).eq("id",id);
+    if (error) showMessage("pageMessage","Could not restore: " + error.message,false);
+    else { showMessage("pageMessage","Opportunity restored successfully."); await refreshAll(); }
+  }
+
+  async function loadInbox() {
+    const box = document.getElementById("inboxList");
+    const {data,error} = await db.from("opportunity_inbox")
+      .select("*").eq("review_status","pending_review").order("discovered_at",{ascending:false});
+    if (error) { box.textContent = "Could not load inbox: " + error.message; return; }
+    if (!data?.length) { box.innerHTML = '<p class="muted">No pending opportunities. Automatic collector has not added any items yet, or all items have been reviewed.</p>'; return; }
+    box.innerHTML = data.map(o => `
+      <div class="item">
+        <h3>${escapeHtml(o.title)}</h3>
+        <span class="pill">${escapeHtml(niceCategory(o.category))}</span>
+        <span class="pill">${escapeHtml(o.country || "Worldwide")}</span>
+        <p>${escapeHtml(o.description || "No description")}</p>
+        <p><b>Eligibility:</b> ${escapeHtml(o.eligibility || "Not specified")}</p>
+        <p><b>Source:</b> ${escapeHtml(o.source_name || "Unknown")}</p>
+        ${o.official_url ? `<p><a href="${escapeHtml(o.official_url)}" target="_blank" rel="noopener">View official opportunity</a></p>` : ""}
+        <div class="actions">
+          <button onclick="approveInbox('${o.id}')">Approve & Publish</button>
+          <button class="danger" onclick="rejectInbox('${o.id}')">Reject</button>
+        </div>
+      </div>`).join("");
+  }
+
+  async function approveInbox(id) {
+    const {data,error} = await db.from("opportunity_inbox").select("*").eq("id",id).single();
+    if (error || !data) { showMessage("pageMessage","Could not read inbox item: " + (error?.message || "Not found"),false); return; }
+    const {error:insertError} = await db.from("opportunities").insert({
+      title:data.title, category:data.category, country:data.country || "Worldwide",
+      description:data.description, eligibility:data.eligibility,
+      official_url:data.official_url, deadline:data.deadline, status:"published"
+    });
+    if (insertError) { showMessage("pageMessage","Could not publish: " + insertError.message,false); return; }
+    const {error:updateError} = await db.from("opportunity_inbox").update({review_status:"approved"}).eq("id",id);
+    if (updateError) { showMessage("pageMessage","Published, but inbox status could not update: " + updateError.message,false); return; }
+    showMessage("pageMessage","Opportunity approved and published.");
+    await refreshAll();
+  }
+
+  async function rejectInbox(id) {
+    if (!confirm("Reject this collected opportunity?")) return;
+    const {error} = await db.from("opportunity_inbox").update({review_status:"rejected"}).eq("id",id);
+    if (error) showMessage("pageMessage","Could not reject: " + error.message,false);
+    else { showMessage("pageMessage","Opportunity rejected."); await refreshAll(); }
+  }
+
+  async function loadApplications() {
+    const box = document.getElementById("applicationsList");
+    const {data,error} = await db.from("applications").select("*").order("created_at",{ascending:false});
+    if (error) { box.textContent = "Could not load applications: " + error.message; return; }
+    if (!data?.length) { box.innerHTML = '<p class="muted">No student applications received yet.</p>'; return; }
+    const studentIds = [...new Set(data.map(a => a.student_id).filter(Boolean))];
+    const opportunityIds = [...new Set(data.map(a => a.opportunity_id).filter(Boolean))];
+    const [profilesResult, opportunitiesResult] = await Promise.all([
+      studentIds.length ? db.from("profiles").select("id,full_name,city,education_level").in("id",studentIds) : Promise.resolve({data:[]}),
+      opportunityIds.length ? db.from("opportunities").select("id,title").in("id",opportunityIds) : Promise.resolve({data:[]})
+    ]);
+    const profiles = Object.fromEntries((profilesResult.data || []).map(p => [p.id,p]));
+    const opportunities = Object.fromEntries((opportunitiesResult.data || []).map(o => [o.id,o]));
+    box.innerHTML = data.map(a => {
+      const p = profiles[a.student_id] || {};
+      const o = opportunities[a.opportunity_id] || {};
+      return `<div class="item">
+        <h3>Application #${escapeHtml(a.application_number ?? a.id)}</h3>
+        <p><b>Student:</b> ${escapeHtml(p.full_name || a.student_id || "Unknown")}</p>
+        <p><b>City:</b> ${escapeHtml(p.city || "Not provided")} · <b>Education:</b> ${escapeHtml(p.education_level || "Not provided")}</p>
+        <p><b>Opportunity:</b> ${escapeHtml(o.title || a.opportunity_id || "Unknown")}</p>
+        <p><b>Message:</b> ${escapeHtml(a.message || "—")}</p>
+        <p><b>Submitted:</b> ${escapeHtml(a.created_at ? new Date(a.created_at).toLocaleString() : "—")}</p>
+        <label for="app-${a.id}">Application status</label>
+        <select id="app-${a.id}">
+          <option value="submitted" ${a.status==="submitted"?"selected":""}>Submitted</option>
+          <option value="under_review" ${a.status==="under_review"?"selected":""}>Under Review</option>
+          <option value="more_information_required" ${a.status==="more_information_required"?"selected":""}>More Information Required</option>
+          <option value="completed" ${a.status==="completed"?"selected":""}>Completed</option>
+        </select>
+        <button onclick="updateApplication('${a.id}')">Update Status</button>
+      </div>`;
+    }).join("");
+  }
+
+  async function updateApplication(id) {
+    const status = document.getElementById("app-" + id).value;
+    const {error} = await db.from("applications").update({status}).eq("id",id);
+    if (error) showMessage("pageMessage","Could not update application: " + error.message,false);
+    else { showMessage("pageMessage","Application status updated."); await loadApplications(); }
+  }
+
+  (async function init() {
+    const allowed = await requireAdmin();
+    if (allowed) await refreshAll();
+  })();
+</script>
+</body>
+</html>
