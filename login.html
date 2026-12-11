@@ -52,6 +52,12 @@
     button:disabled { opacity: .6; }
     #message { margin-top: 15px; font-size: 14px; }
     a { color: #176b45; }
+    .forgot {
+      display: block;
+      text-align: right;
+      margin-top: 12px;
+      font-size: 14px;
+    }
     .links { text-align: center; margin-top: 20px; }
   </style>
 </head>
@@ -66,6 +72,10 @@
 
       <label for="password">Password</label>
       <input id="password" type="password" required autocomplete="current-password">
+
+      <a class="forgot" href="reset-password.html">
+        Forgot Password?
+      </a>
 
       <button id="loginButton" type="submit">Login</button>
       <div id="message"></div>
