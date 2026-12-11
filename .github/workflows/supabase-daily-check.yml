@@ -1,0 +1,25 @@
+name: Supabase Daily Activity Check
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  daily-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Supabase database
+        env:
+          SUPABASE_URL: https://aililicolllpqewvzgpl.supabase.co
+          SUPABASE_KEY: sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f
+        run: |
+          curl --fail --silent --show-error \
+            "$SUPABASE_URL/rest/v1/opportunities?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY"
+
+          echo "Supabase daily check completed."
