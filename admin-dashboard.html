@@ -20,12 +20,14 @@ button{background:#087548;color:white;border:0;padding:11px 17px;border-radius:7
 button.secondary{background:#52665b}
 button.danger{background:#a83232}
 button.restore{background:#1766a0}
+button.edit{background:#b47716}
 .item{border:1px solid #dce6df;padding:14px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
 .item h3{margin:0 0 8px}
 .small{font-size:13px;color:#52665b}
 #message{padding:12px;border-radius:7px;margin:12px 0;display:none}
 a{color:#087548}
 h2{color:#075c3b}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -34,6 +36,7 @@ h2{color:#075c3b}
 <p>Admin Dashboard</p>
 <button class="secondary" onclick="logout()">Logout</button>
 </header>
+
 <main>
 <div id="message"></div>
 
@@ -49,7 +52,7 @@ h2{color:#075c3b}
 
 <section class="card">
 <h2>WhatsApp Number Settings</h2>
-<p class="small">Country code ke saath number enter karein. Aap ise kabhi bhi update kar sakte hain.</p>
+<p class="small">Country code ke saath number enter karein.</p>
 <input id="whatsappNumber" type="tel" placeholder="Example: 923001234567">
 <button onclick="saveWhatsApp()">Save WhatsApp Number</button>
 <p id="whatsappStatus" class="small"></p>
@@ -59,7 +62,7 @@ h2{color:#075c3b}
 <h2>Add New Opportunity</h2>
 <form id="opportunityForm">
 <label>Opportunity Title</label>
-<input id="title" required placeholder="Example: International Scholarship">
+<input id="title" required>
 <label>Category</label>
 <select id="category" required>
 <option value="">Select Category</option>
@@ -91,9 +94,9 @@ h2{color:#075c3b}
 <option>Worldwide</option>
 </select>
 <label>Description</label>
-<textarea id="description" placeholder="Opportunity details"></textarea>
+<textarea id="description"></textarea>
 <label>Eligibility</label>
-<textarea id="eligibility" placeholder="Who can apply?"></textarea>
+<textarea id="eligibility"></textarea>
 <label>Official Website / Apply Link</label>
 <input id="officialUrl" type="url" placeholder="https://example.com">
 <label>Deadline</label>
@@ -109,6 +112,61 @@ h2{color:#075c3b}
 </section>
 
 <section class="card">
+<h2>Edit Opportunity</h2>
+<p class="small">Manage Opportunities mein Edit button dabane ke baad yahan details change karein.</p>
+<form id="editForm" class="hidden">
+<input type="hidden" id="editId">
+<label>Opportunity Title</label>
+<input id="editTitle" required>
+<label>Category</label>
+<select id="editCategory" required>
+<option value="scholarship">Scholarship</option>
+<option value="admission">Admission</option>
+<option value="job">Job</option>
+<option value="course">Online Course</option>
+<option value="internship">Internship</option>
+</select>
+<label>Country</label>
+<select id="editCountry" required>
+<option>Pakistan</option>
+<option>Saudi Arabia</option>
+<option>United Arab Emirates</option>
+<option>United Kingdom</option>
+<option>United States</option>
+<option>Canada</option>
+<option>Australia</option>
+<option>Germany</option>
+<option>Turkey</option>
+<option>China</option>
+<option>Japan</option>
+<option>Malaysia</option>
+<option>Qatar</option>
+<option>Oman</option>
+<option>Kuwait</option>
+<option>Other</option>
+<option>Worldwide</option>
+</select>
+<label>Description</label>
+<textarea id="editDescription"></textarea>
+<label>Eligibility</label>
+<textarea id="editEligibility"></textarea>
+<label>Official Website / Apply Link</label>
+<input id="editOfficialUrl" type="url">
+<label>Deadline</label>
+<input id="editDeadline" type="date">
+<label>Status</label>
+<select id="editStatus">
+<option value="draft">Draft</option>
+<option value="published">Published</option>
+<option value="closed">Closed</option>
+</select>
+<button type="submit">Save Changes</button>
+<button type="button" class="secondary" onclick="cancelEdit()">Cancel</button>
+</form>
+<p id="editHelp" class="small">Abhi koi opportunity edit ke liye select nahi ki gayi.</p>
+</section>
+
+<section class="card">
 <h2>Manage Opportunities</h2>
 <button onclick="loadOpportunities()">Refresh</button>
 <div id="opportunitiesList">Loading...</div>
@@ -116,14 +174,13 @@ h2{color:#075c3b}
 
 <section class="card">
 <h2>Recycle Bin - Deleted Opportunities</h2>
-<p class="small">Yahan se deleted opportunities ko dobara Restore kar sakte hain.</p>
+<p class="small">Deleted opportunities yahan se Restore ho sakti hain.</p>
 <button onclick="loadTrash()">Refresh Recycle Bin</button>
 <div id="trashList">Loading...</div>
 </section>
 
 <section class="card">
 <h2>Automatic Opportunities - Pending Review</h2>
-<p class="small">Collected opportunities ko verify karne ke baad approve karein.</p>
 <button onclick="loadInbox()">Refresh Pending Opportunities</button>
 <div id="inboxList">Loading...</div>
 </section>
@@ -178,6 +235,7 @@ async function logout(){
  await db.auth.signOut();
  location.href="admin-login.html";
 }
+
 async function loadWhatsApp(){
  const {data,error}=await db.from("whatsapp_settings")
   .select("whatsapp_number").eq("id",true).maybeSingle();
@@ -254,6 +312,7 @@ async function loadOpportunities(){
    <p>Status: <b>${escapeHTML(item.status)}</b></p>
    <p>Deadline: ${escapeHTML(item.deadline||"Not set")}</p>
    ${link?`<p><a href="${escapeHTML(link)}" target="_blank" rel="noopener">Official Link</a></p>`:""}
+   <button class="edit" onclick="startEdit('${escapeHTML(item.id)}')">Edit Opportunity</button>
    <label>Change Status</label>
    <select id="status-${escapeHTML(item.id)}">
     <option value="draft" ${item.status==="draft"?"selected":""}>Draft</option>
@@ -266,6 +325,52 @@ async function loadOpportunities(){
  }).join("");
 }
 
+async function startEdit(id){
+ const {data:item,error}=await db.from("opportunities").select("*")
+  .eq("id",id).is("deleted_at",null).single();
+ if(error){showMessage("Could not load opportunity: "+error.message,true);return;}
+ document.getElementById("editId").value=item.id;
+ document.getElementById("editTitle").value=item.title||"";
+ document.getElementById("editCategory").value=item.category||"scholarship";
+ document.getElementById("editCountry").value=item.country||"Worldwide";
+ document.getElementById("editDescription").value=item.description||"";
+ document.getElementById("editEligibility").value=item.eligibility||"";
+ document.getElementById("editOfficialUrl").value=item.official_url||"";
+ document.getElementById("editDeadline").value=item.deadline||"";
+ document.getElementById("editStatus").value=item.status||"draft";
+ document.getElementById("editForm").classList.remove("hidden");
+ document.getElementById("editHelp").textContent="Editing: "+item.title;
+ document.getElementById("editForm").scrollIntoView({behavior:"smooth"});
+}
+
+function cancelEdit(){
+ document.getElementById("editForm").classList.add("hidden");
+ document.getElementById("editForm").reset();
+ document.getElementById("editHelp").textContent="Abhi koi opportunity edit ke liye select nahi ki gayi.";
+}
+
+document.getElementById("editForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const id=document.getElementById("editId").value;
+ const changes={
+  title:document.getElementById("editTitle").value.trim(),
+  category:document.getElementById("editCategory").value,
+  country:document.getElementById("editCountry").value,
+  description:document.getElementById("editDescription").value.trim(),
+  eligibility:document.getElementById("editEligibility").value.trim(),
+  official_url:document.getElementById("editOfficialUrl").value.trim()||null,
+  deadline:document.getElementById("editDeadline").value||null,
+  status:document.getElementById("editStatus").value
+ };
+ const {error}=await db.from("opportunities").update(changes)
+  .eq("id",id).is("deleted_at",null);
+ if(error){showMessage("Update error: "+error.message,true);return;}
+ showMessage("Opportunity successfully updated!");
+ cancelEdit();
+ await loadOpportunities();
+ await loadStats();
+});
+
 async function updateOpportunity(id){
  const status=document.getElementById("status-"+id).value;
  const {error}=await db.from("opportunities").update({status}).eq("id",id);
@@ -276,12 +381,11 @@ async function updateOpportunity(id){
 }
 
 async function moveToTrash(id){
- if(!confirm("Is opportunity ko Recycle Bin mein bhejna hai? Aap baad mein Restore kar sakte hain."))return;
+ if(!confirm("Is opportunity ko Recycle Bin mein bhejna hai?"))return;
  const {error}=await db.from("opportunities")
-  .update({deleted_at:new Date().toISOString()})
-  .eq("id",id);
+  .update({deleted_at:new Date().toISOString()}).eq("id",id);
  if(error){showMessage("Delete error: "+error.message,true);return;}
- showMessage("Opportunity Recycle Bin mein chali gayi. Aap ise Restore kar sakte hain.");
+ showMessage("Opportunity Recycle Bin mein chali gayi.");
  await loadOpportunities();
  await loadTrash();
  await loadStats();
@@ -304,13 +408,12 @@ async function loadTrash(){
   </div>
  `).join("");
 }
-
 async function restoreOpportunity(id){
  if(!confirm("Is opportunity ko wapas active karna hai?"))return;
  const {error}=await db.from("opportunities")
   .update({deleted_at:null}).eq("id",id);
  if(error){showMessage("Restore error: "+error.message,true);return;}
- showMessage("Opportunity successfully restored. Ab aap iska status update kar sakte hain.");
+ showMessage("Opportunity restored successfully.");
  await loadOpportunities();
  await loadTrash();
  await loadStats();
@@ -396,21 +499,4 @@ async function loadApplications(){
 }
 async function updateApplication(id){
  const status=document.getElementById("application-"+id).value;
- const {error}=await db.from("applications").update({status}).eq("id",id);
- if(error){showMessage(error.message,true);return;}
- showMessage("Application status updated.");
- await loadApplications();
- await loadStats();
-}
-
-(async()=>{
- const allowed=await checkAdmin();
- if(!allowed)return;
- await Promise.all([
-  loadWhatsApp(),loadStats(),loadOpportunities(),
-  loadTrash(),loadInbox(),loadApplications()
- ]);
-})();
-</script>
-</body>
-</html>
+ co
