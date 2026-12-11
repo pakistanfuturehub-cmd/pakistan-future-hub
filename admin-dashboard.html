@@ -1,202 +1,391 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard | Pakistan Future Hub</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5f2;
-      color: #18352b;
-    }
-    header {
-      background: #064b38;
-      color: white;
-      padding: 24px 15px;
-      text-align: center;
-    }
-    nav {
-      background: #053d2e;
-      padding: 12px;
-      text-align: center;
-    }
-    nav a, nav button {
-      color: white;
-      text-decoration: none;
-      margin: 8px;
-      font-weight: bold;
-    }
-    nav button {
-      background: #087653;
-      border: 0;
-      padding: 9px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    main {
-      max-width: 950px;
-      margin: 25px auto;
-      padding: 16px;
-    }
-    .notice {
-      background: #e4f3e9;
-      padding: 15px;
-      border-radius: 8px;
-      line-height: 1.5;
-      margin-bottom: 20px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 15px;
-    }
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px #00000010;
-    }
-    .card h3 { color: #087653; }
-    .status {
-      display: inline-block;
-      background: #e9f1ed;
-      padding: 7px 12px;
-      border-radius: 20px;
-      font-weight: bold;
-    }
-    #loading {
-      text-align: center;
-      padding: 40px 15px;
-      font-weight: bold;
-    }
-    #dashboard { display: none; }
-    footer {
-      text-align: center;
-      padding: 20px;
-      background: #064b38;
-      color: white;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Pakistan Future Hub</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f7f4;color:#18352a}
+header{background:#075c3b;color:white;padding:20px}
+header h1{margin:0 0 8px}
+main{max-width:1100px;margin:22px auto;padding:0 14px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 9px #00000010}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#e5f4eb;padding:18px;border-radius:10px}
+.stat strong{display:block;font-size:27px;color:#075c3b;margin-top:8px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #cbd8d0;border-radius:7px;font-size:15px}
+textarea{min-height:85px}
+button{background:#087548;color:white;border:0;padding:11px 17px;border-radius:7px;font-size:14px;cursor:pointer;margin:4px}
+button:hover{background:#055b37}
+button.secondary{background:#52665b}
+button.danger{background:#a83232}
+.item{border:1px solid #dce6df;padding:14px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
+.item h3{margin:0 0 8px}
+.small{font-size:13px;color:#52665b}
+.status{font-weight:bold;color:#087548}
+#message{padding:12px;border-radius:7px;margin:12px 0;display:none}
+a{color:#087548}
+h2{color:#075c3b}
+</style>
 </head>
 <body>
 
-  <div id="loading">Checking admin access...</div>
+<header>
+<h1>Pakistan Future Hub</h1>
+<p>Admin Dashboard</p>
+<button class="secondary" onclick="logout()">Logout</button>
+</header>
 
-  <div id="dashboard">
-    <header>
-      <h1>Admin Dashboard</h1>
-      <p>Pakistan Future Hub Management</p>
-    </header>
+<main>
+<div id="message"></div>
 
-    <nav>
-      <a href="index.html">Home</a>
-      <button id="logoutButton" type="button">Logout</button>
-    </nav>
+<section class="card">
+<h2>Dashboard Overview</h2>
+<div class="stats">
+<div class="stat">Students<strong id="studentCount">-</strong></div>
+<div class="stat">Applications<strong id="applicationCount">-</strong></div>
+<div class="stat">Opportunities<strong id="opportunityCount">-</strong></div>
+</div>
+</section>
 
-    <main>
-      <h2>Platform Overview</h2>
+<section class="card">
+<h2>WhatsApp Number Settings</h2>
+<p class="small">Yahan apna WhatsApp number country code ke saath enter karein. Number kabhi bhi update kar sakte hain.</p>
 
-      <div class="notice">
-        <strong>Admin access verified.</strong>
-        Welcome to Pakistan Future Hub management.
-        Dashboard management features will be added in the next steps.
-      </div>
+<label>WhatsApp Number</label>
+<input id="whatsappNumber" type="tel" placeholder="Example: 923001234567">
 
-      <section class="grid">
-        <div class="card">
-          <h3>👨‍🎓 Students</h3>
-          <p>Student account management.</p>
-          <span class="status">Coming Soon</span>
-        </div>
+<button onclick="saveWhatsApp()">Save WhatsApp Number</button>
+<p id="whatsappStatus" class="small"></p>
+</section>
 
-        <div class="card">
-          <h3>📄 Applications</h3>
-          <p>Review and manage student applications.</p>
-          <span class="status">Coming Soon</span>
-        </div>
+<section class="card">
+<h2>Add New Opportunity</h2>
 
-        <div class="card">
-          <h3>🎓 Opportunities</h3>
-          <p>Add and update scholarships and admissions.</p>
-          <span class="status">Coming Soon</span>
-        </div>
+<form id="opportunityForm">
+<label>Opportunity Title</label>
+<input id="title" required placeholder="Example: Undergraduate Scholarship">
 
-        <div class="card">
-          <h3>📅 Deadlines</h3>
-          <p>Manage important application deadlines.</p>
-          <span class="status">Coming Soon</span>
-        </div>
+<label>Category</label>
+<select id="category" required>
+<option value="">Select Category</option>
+<option value="scholarship">Scholarship</option>
+<option value="admission">Admission</option>
+<option value="job">Job</option>
+<option value="course">Online Course</option>
+<option value="internship">Internship</option>
+</select>
 
-        <div class="card">
-          <h3>🔔 Notifications</h3>
-          <p>Prepare important student updates.</p>
-          <span class="status">Coming Soon</span>
-        </div>
+<label>Description</label>
+<textarea id="description" placeholder="Opportunity details"></textarea>
 
-        <div class="card">
-          <h3>📊 Reports</h3>
-          <p>View platform activity and reports.</p>
-          <span class="status">Coming Soon</span>
-        </div>
-      </section>
-    </main>
+<label>Eligibility</label>
+<textarea id="eligibility" placeholder="Who can apply?"></textarea>
 
-    <footer>© 2026 Pakistan Future Hub</footer>
-  </div>
+<label>Official Website / Apply Link</label>
+<input id="officialUrl" type="url" placeholder="https://example.com">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL =
-      "https://aililicolllpqewvzgpl.supabase.co";
+<label>Deadline</label>
+<input id="deadline" type="date">
 
-    const SUPABASE_KEY =
-      "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
+<label>Publication Status</label>
+<select id="newStatus">
+<option value="draft">Draft</option>
+<option value="published">Published</option>
+<option value="closed">Closed</option>
+</select>
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+<button type="submit">Add Opportunity</button>
+</form>
+</section>
 
-    async function checkAdminAccess() {
-      try {
-        const { data: sessionData, error: sessionError } =
-          await supabaseClient.auth.getSession();
+<section class="card">
+<h2>Manage Opportunities</h2>
+<button onclick="loadOpportunities()">Refresh Opportunities</button>
+<div id="opportunitiesList">Loading...</div>
+</section>
 
-        if (sessionError || !sessionData.session) {
-          window.location.replace("admin-login.html");
-          return;
-        }
+<section class="card">
+<h2>Student Applications</h2>
+<button onclick="loadApplications()">Refresh Applications</button>
+<div id="applicationsList">Loading...</div>
+</section>
 
-        const { data: isAdmin, error: adminError } =
-          await supabaseClient.rpc("is_admin");
+</main>
 
-        if (adminError || isAdmin !== true) {
-          await supabaseClient.auth.signOut();
-          window.location.replace("admin-login.html");
-          return;
-        }
+<script>
+const SUPABASE_URL = "https://aililicolllpqewvzgpl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
 
-        document.getElementById("loading").style.display = "none";
-        document.getElementById("dashboard").style.display = "block";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      } catch (error) {
-        document.getElementById("loading").textContent =
-          "Access check failed. Please try logging in again.";
-      }
+function showMessage(text, isError=false){
+  const box=document.getElementById("message");
+  box.style.display="block";
+  box.style.background=isError?"#ffe5e5":"#e1f5e8";
+  box.style.color=isError?"#8b2222":"#075c3b";
+  box.textContent=text;
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function safeLink(value){
+  try{
+    const url=new URL(value);
+    if(url.protocol==="https:" || url.protocol==="http:"){
+      return url.href;
     }
+  }catch(e){}
+  return "";
+}
 
-    document.getElementById("logoutButton").addEventListener(
-      "click", async function() {
-        await supabaseClient.auth.signOut();
-        window.location.replace("admin-login.html");
-      }
-    );
+async function checkAdmin(){
+  const {data:{session},error}=await db.auth.getSession();
 
-    checkAdminAccess();
-  </script>
+  if(error || !session){
+    window.location.href="admin-login.html";
+    return false;
+  }
 
+  const {data,isError}=await db.rpc("is_admin");
+
+  if(isError || data !== true){
+    await db.auth.signOut();
+    alert("Admin access denied.");
+    window.location.href="admin-login.html";
+    return false;
+  }
+
+  return true;
+}
+
+async function logout(){
+  await db.auth.signOut();
+  window.location.href="admin-login.html";
+}
+
+async function loadWhatsApp(){
+  const {data,error}=await db
+    .from("whatsapp_settings")
+    .select("whatsapp_number")
+    .eq("id",true)
+    .maybeSingle();
+
+  if(error){
+    document.getElementById("whatsappStatus").textContent=
+      "Could not load WhatsApp setting: "+error.message;
+    return;
+  }
+
+  document.getElementById("whatsappNumber").value=
+    data?.whatsapp_number || "";
+
+  document.getElementById("whatsappStatus").textContent=
+    data?.whatsapp_number ? "Saved number loaded." : "No number saved yet.";
+}
+
+async function saveWhatsApp(){
+  const input=document.getElementById("whatsappNumber");
+  const number=input.value.replace(/\D/g,"");
+  const status=document.getElementById("whatsappStatus");
+
+  if(number.length<10 || number.length>15){
+    status.textContent="Please enter a valid number with country code.";
+    return;
+  }
+
+  const {error}=await db
+    .from("whatsapp_settings")
+    .upsert({
+      id:true,
+      whatsapp_number:number,
+      updated_at:new Date().toISOString()
+    },{onConflict:"id"});
+
+  if(error){
+    status.textContent="Error: "+error.message;
+    return;
+  }
+
+  input.value=number;
+  status.textContent="WhatsApp number saved successfully!";
+}
+
+document.getElementById("opportunityForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+
+  const record={
+    title:document.getElementById("title").value.trim(),
+    category:document.getElementById("category").value,
+    description:document.getElementById("description").value.trim(),
+    eligibility:document.getElementById("eligibility").value.trim(),
+    official_url:document.getElementById("officialUrl").value.trim() || null,
+    deadline:document.getElementById("deadline").value || null,
+    status:document.getElementById("newStatus").value
+  };
+
+  const {error}=await db.from("opportunities").insert(record);
+
+  if(error){
+    showMessage("Opportunity error: "+error.message,true);
+    return;
+  }
+
+  showMessage("Opportunity added successfully!");
+  this.reset();
+  await loadOpportunities();
+  await loadStats();
+});
+
+async function loadStats(){
+  const [students,applications,opportunities]=await Promise.all([
+    db.from("profiles").select("id",{count:"exact",head:true}),
+    db.from("applications").select("id",{count:"exact",head:true}),
+    db.from("opportunities").select("id",{count:"exact",head:true})
+  ]);
+
+  document.getElementById("studentCount").textContent=
+    students.error ? "Error" : students.count;
+
+  document.getElementById("applicationCount").textContent=
+    applications.error ? "Error" : applications.count;
+
+  document.getElementById("opportunityCount").textContent=
+    opportunities.error ? "Error" : opportunities.count;
+}
+
+async function loadOpportunities(){
+  const box=document.getElementById("opportunitiesList");
+  box.textContent="Loading...";
+
+  const {data,error}=await db
+    .from("opportunities")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent="Error loading opportunities: "+error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    box.textContent="No opportunities added yet.";
+    return;
+  }
+
+  box.innerHTML=data.map(item=>{
+    const link=safeLink(item.official_url);
+    return `
+      <div class="item">
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>Category: ${escapeHTML(item.category)}</p>
+        <p>Status: <span class="status">${escapeHTML(item.status)}</span></p>
+        <p>Deadline: ${escapeHTML(item.deadline || "Not set")}</p>
+        ${link ? `<p><a href="${escapeHTML(link)}" target="_blank" rel="noopener">Official Link</a></p>` : ""}
+        <label>Change Status</label>
+        <select id="status-${escapeHTML(item.id)}">
+          <option value="draft" ${item.status==="draft"?"selected":""}>Draft</option>
+          <option value="published" ${item.status==="published"?"selected":""}>Published</option>
+          <option value="closed" ${item.status==="closed"?"selected":""}>Closed</option>
+        </select>
+        <button onclick="updateOpportunity('${escapeHTML(item.id)}')">Save Status</button>
+      </div>
+    `;
+  }).join("");
+}
+
+async function updateOpportunity(id){
+  const status=document.getElementById("status-"+id).value;
+
+  const {error}=await db
+    .from("opportunities")
+    .update({status})
+    .eq("id",id);
+
+  if(error){
+    showMessage("Status update failed: "+error.message,true);
+    return;
+  }
+
+  showMessage("Opportunity status updated.");
+  await loadOpportunities();
+  await loadStats();
+}
+
+async function loadApplications(){
+  const box=document.getElementById("applicationsList");
+  box.textContent="Loading...";
+
+  const {data,error}=await db
+    .from("applications")
+    .select("id,application_number,student_id,opportunity_id,message,status,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent="Error loading applications: "+error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    box.textContent="No student applications yet.";
+    return;
+  }
+
+  box.innerHTML=data.map(item=>`
+    <div class="item">
+      <h3>Application #${escapeHTML(item.application_number)}</h3>
+      <p>Student ID: ${escapeHTML(item.student_id)}</p>
+      <p>Opportunity ID: ${escapeHTML(item.opportunity_id)}</p>
+      <p>Message: ${escapeHTML(item.message || "No message")}</p>
+      <p>Submitted: ${escapeHTML(item.created_at)}</p>
+      <p>Status: <span class="status">${escapeHTML(item.status)}</span></p>
+      <label>Update Application Status</label>
+      <select id="application-${escapeHTML(item.id)}">
+        <option value="submitted" ${item.status==="submitted"?"selected":""}>Submitted</option>
+        <option value="under_review" ${item.status==="under_review"?"selected":""}>Under Review</option>
+        <option value="more_information_required" ${item.status==="more_information_required"?"selected":""}>More Information Required</option>
+        <option value="completed" ${item.status==="completed"?"selected":""}>Completed</option>
+      </select>
+      <button onclick="updateApplication('${escapeHTML(item.id)}')">Update Status</button>
+    </div>
+  `).join("");
+}
+
+async function updateApplication(id){
+  const status=document.getElementById("application-"+id).value;
+
+  const {error}=await db
+    .from("applications")
+    .update({status})
+    .eq("id",id);
+
+  if(error){
+    showMessage("Application update failed: "+error.message,true);
+    return;
+  }
+
+  showMessage("Application status updated.");
+  await loadApplications();
+  await loadStats();
+}
+
+(async function(){
+  const allowed=await checkAdmin();
+  if(!allowed)return;
+
+  await Promise.all([
+    loadWhatsApp(),
+    loadStats(),
+    loadOpportunities(),
+    loadApplications()
+  ]);
+})();
+</script>
 </body>
 </html>
