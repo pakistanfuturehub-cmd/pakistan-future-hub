@@ -8,6 +8,115 @@ on:
 jobs:
   collect:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Run collector
-        run: echo "Pakistan Future Hub Collector is ready"
+      - name: Collect opportunities from RSS feeds
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          import xml.etree.ElementTree as ET
+
+          base = os.environ["SUPABASE_URL"].rstrip("/")
+          key = os.environ["SUPABASE_SECRET"]
+
+          headers = {
+              "apikey": key,
+              "Content-Type": "application/json"
+          }
+
+          def request(url, data=None, extra=None):
+              h = headers.copy()
+              if extra:
+                  h.update(extra)
+              body = json.dumps(data).encode() if data is not None else None
+              req = urllib.request.Request(url, data=body, headers=h)
+              return urllib.request.urlopen(req, timeout=30)
+
+          query = urllib.parse.urlencode({
+              "select": "source_name,source_url,category,country",
+              "is_active": "eq.true"
+          })
+
+          with request(base + "/rest/v1/opportunity_sources?" + query) as r:
+              sources = json.loads(r.read())
+
+          print("Active sources:", len(sources))
+          total = 0
+
+          for source in sources:
+              feed_url = source["source_url"]
+              print("Checking:", source["source_name"])
+
+              try:
+                  req = urllib.request.Request(
+                      feed_url,
+                      headers={"User-Agent": "PakistanFutureHub/1.0"}
+                  )
+                  with urllib.request.urlopen(req, timeout=25) as r:
+                      xml_data = r.read()
+
+                  root = ET.fromstring(xml_data)
+                  items = [
+                      e for e in root.iter()
+                      if e.tag.split("}")[-1].lower() in ("item", "entry")
+                  ]
+
+                  for item in items:
+                      fields = {}
+                      for child in item:
+                          tag = child.tag.split("}")[-1].lower()
+                          fields[tag] = child
+
+                      title = fields.get("title")
+                      if title is None or not (title.text or "").strip():
+                          continue
+
+                      link = fields.get("link")
+                      official_url = ""
+                      if link is not None:
+                          official_url = link.attrib.get("href", "") or (link.text or "").strip()
+
+                      guid = fields.get("guid") or fields.get("id")
+                      external_id = (
+                          (guid.text or "").strip() if guid is not None
+                          else official_url or title.text.strip()
+                      )
+
+                      description = fields.get("description") or fields.get("summary")
+                      description_text = (
+                          "".join(description.itertext())[:5000]
+                          if description is not None else ""
+                      )
+
+                      record = {
+                          "title": title.text.strip()[:500],
+                          "category": source["category"],
+                          "country": source["country"],
+                          "description": description_text,
+                          "official_url": official_url,
+                          "source_name": source["source_name"],
+                          "source_url": feed_url,
+                          "external_id": external_id,
+                          "review_status": "pending_review"
+                      }
+
+                      try:
+                          with request(
+                              base + "/rest/v1/opportunity_inbox",
+                              record,
+                              {"Prefer": "return=minimal"}
+                          ):
+                              total += 1
+                      except urllib.error.HTTPError as e:
+                          if e.code != 409:
+                              print("Insert error:", e.code, e.read().decode()[:300])
+
+              except Exception as e:
+                  print("Source skipped:", str(e)[:300])
+
+          print("New opportunities submitted:", total)
+          PY
+          
