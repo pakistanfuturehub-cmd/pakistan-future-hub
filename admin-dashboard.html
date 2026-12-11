@@ -19,10 +19,10 @@ textarea{min-height:85px}
 button{background:#087548;color:white;border:0;padding:11px 17px;border-radius:7px;font-size:14px;cursor:pointer;margin:4px}
 button.secondary{background:#52665b}
 button.danger{background:#a83232}
+button.restore{background:#1766a0}
 .item{border:1px solid #dce6df;padding:14px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
 .item h3{margin:0 0 8px}
 .small{font-size:13px;color:#52665b}
-.status{font-weight:bold;color:#087548}
 #message{padding:12px;border-radius:7px;margin:12px 0;display:none}
 a{color:#087548}
 h2{color:#075c3b}
@@ -34,7 +34,6 @@ h2{color:#075c3b}
 <p>Admin Dashboard</p>
 <button class="secondary" onclick="logout()">Logout</button>
 </header>
-
 <main>
 <div id="message"></div>
 
@@ -43,7 +42,7 @@ h2{color:#075c3b}
 <div class="stats">
 <div class="stat">Students<strong id="studentCount">-</strong></div>
 <div class="stat">Applications<strong id="applicationCount">-</strong></div>
-<div class="stat">Opportunities<strong id="opportunityCount">-</strong></div>
+<div class="stat">Active Opportunities<strong id="opportunityCount">-</strong></div>
 <div class="stat">Pending Review<strong id="pendingCount">-</strong></div>
 </div>
 </section>
@@ -61,7 +60,6 @@ h2{color:#075c3b}
 <form id="opportunityForm">
 <label>Opportunity Title</label>
 <input id="title" required placeholder="Example: International Scholarship">
-
 <label>Category</label>
 <select id="category" required>
 <option value="">Select Category</option>
@@ -71,7 +69,6 @@ h2{color:#075c3b}
 <option value="course">Online Course</option>
 <option value="internship">Internship</option>
 </select>
-
 <label>Country</label>
 <select id="country" required>
 <option value="">Select Country</option>
@@ -93,26 +90,20 @@ h2{color:#075c3b}
 <option>Other</option>
 <option>Worldwide</option>
 </select>
-
 <label>Description</label>
 <textarea id="description" placeholder="Opportunity details"></textarea>
-
 <label>Eligibility</label>
 <textarea id="eligibility" placeholder="Who can apply?"></textarea>
-
 <label>Official Website / Apply Link</label>
 <input id="officialUrl" type="url" placeholder="https://example.com">
-
 <label>Deadline</label>
 <input id="deadline" type="date">
-
 <label>Publication Status</label>
 <select id="newStatus">
 <option value="draft">Draft</option>
 <option value="published">Published</option>
 <option value="closed">Closed</option>
 </select>
-
 <button type="submit">Add Opportunity</button>
 </form>
 </section>
@@ -121,6 +112,13 @@ h2{color:#075c3b}
 <h2>Manage Opportunities</h2>
 <button onclick="loadOpportunities()">Refresh</button>
 <div id="opportunitiesList">Loading...</div>
+</section>
+
+<section class="card">
+<h2>Recycle Bin - Deleted Opportunities</h2>
+<p class="small">Yahan se deleted opportunities ko dobara Restore kar sakte hain.</p>
+<button onclick="loadTrash()">Refresh Recycle Bin</button>
+<div id="trashList">Loading...</div>
 </section>
 
 <section class="card">
@@ -149,13 +147,11 @@ function showMessage(text,error=false){
  box.style.color=error?"#8b2222":"#075c3b";
  box.textContent=text;
 }
-
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
 }
-
 function safeLink(value){
  try{
   const u=new URL(value);
@@ -163,7 +159,6 @@ function safeLink(value){
  }catch(e){}
  return "";
 }
-
 async function checkAdmin(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){
@@ -179,12 +174,10 @@ async function checkAdmin(){
  }
  return true;
 }
-
 async function logout(){
  await db.auth.signOut();
  location.href="admin-login.html";
 }
-
 async function loadWhatsApp(){
  const {data,error}=await db.from("whatsapp_settings")
   .select("whatsapp_number").eq("id",true).maybeSingle();
@@ -196,7 +189,6 @@ async function loadWhatsApp(){
  document.getElementById("whatsappStatus").textContent=
   data?.whatsapp_number?"Saved number loaded.":"No number saved yet.";
 }
-
 async function saveWhatsApp(){
  const input=document.getElementById("whatsappNumber");
  const number=input.value.replace(/\D/g,"");
@@ -237,7 +229,7 @@ async function loadStats(){
  const [s,a,o,p]=await Promise.all([
   db.from("profiles").select("id",{count:"exact",head:true}),
   db.from("applications").select("id",{count:"exact",head:true}),
-  db.from("opportunities").select("id",{count:"exact",head:true}),
+  db.from("opportunities").select("id",{count:"exact",head:true}).is("deleted_at",null),
   db.from("opportunity_inbox").select("id",{count:"exact",head:true}).eq("review_status","pending_review")
  ]);
  document.getElementById("studentCount").textContent=s.error?"Error":s.count;
@@ -249,9 +241,10 @@ async function loadStats(){
 async function loadOpportunities(){
  const box=document.getElementById("opportunitiesList");
  box.textContent="Loading...";
- const {data,error}=await db.from("opportunities").select("*").order("created_at",{ascending:false});
+ const {data,error}=await db.from("opportunities").select("*")
+  .is("deleted_at",null).order("created_at",{ascending:false});
  if(error){box.textContent=error.message;return;}
- if(!data?.length){box.textContent="No opportunities added yet.";return;}
+ if(!data?.length){box.textContent="No active opportunities.";return;}
  box.innerHTML=data.map(item=>{
   const link=safeLink(item.official_url);
   return `<div class="item">
@@ -268,6 +261,7 @@ async function loadOpportunities(){
     <option value="closed" ${item.status==="closed"?"selected":""}>Closed</option>
    </select>
    <button onclick="updateOpportunity('${escapeHTML(item.id)}')">Save Status</button>
+   <button class="danger" onclick="moveToTrash('${escapeHTML(item.id)}')">Delete / Move to Recycle Bin</button>
   </div>`;
  }).join("");
 }
@@ -278,6 +272,47 @@ async function updateOpportunity(id){
  if(error){showMessage(error.message,true);return;}
  showMessage("Opportunity status updated.");
  await loadOpportunities();
+ await loadStats();
+}
+
+async function moveToTrash(id){
+ if(!confirm("Is opportunity ko Recycle Bin mein bhejna hai? Aap baad mein Restore kar sakte hain."))return;
+ const {error}=await db.from("opportunities")
+  .update({deleted_at:new Date().toISOString()})
+  .eq("id",id);
+ if(error){showMessage("Delete error: "+error.message,true);return;}
+ showMessage("Opportunity Recycle Bin mein chali gayi. Aap ise Restore kar sakte hain.");
+ await loadOpportunities();
+ await loadTrash();
+ await loadStats();
+}
+
+async function loadTrash(){
+ const box=document.getElementById("trashList");
+ box.textContent="Loading...";
+ const {data,error}=await db.from("opportunities").select("*")
+  .not("deleted_at","is",null).order("deleted_at",{ascending:false});
+ if(error){box.textContent=error.message;return;}
+ if(!data?.length){box.textContent="Recycle Bin is empty.";return;}
+ box.innerHTML=data.map(item=>`
+  <div class="item">
+   <h3>${escapeHTML(item.title)}</h3>
+   <p>Country: ${escapeHTML(item.country||"Pakistan")}</p>
+   <p>Category: ${escapeHTML(item.category)}</p>
+   <p>Deleted: ${escapeHTML(item.deleted_at)}</p>
+   <button class="restore" onclick="restoreOpportunity('${escapeHTML(item.id)}')">Restore Opportunity</button>
+  </div>
+ `).join("");
+}
+
+async function restoreOpportunity(id){
+ if(!confirm("Is opportunity ko wapas active karna hai?"))return;
+ const {error}=await db.from("opportunities")
+  .update({deleted_at:null}).eq("id",id);
+ if(error){showMessage("Restore error: "+error.message,true);return;}
+ showMessage("Opportunity successfully restored. Ab aap iska status update kar sakte hain.");
+ await loadOpportunities();
+ await loadTrash();
  await loadStats();
 }
 
@@ -305,20 +340,14 @@ async function loadInbox(){
   </div>`;
  }).join("");
 }
-
 async function approveInbox(id){
  const {data:item,error:readError}=await db.from("opportunity_inbox")
   .select("*").eq("id",id).eq("review_status","pending_review").single();
  if(readError){showMessage(readError.message,true);return;}
  const {error:insertError}=await db.from("opportunities").insert({
-  title:item.title,
-  category:item.category,
-  country:item.country||"Worldwide",
-  description:item.description,
-  eligibility:item.eligibility,
-  official_url:item.official_url,
-  deadline:item.deadline,
-  status:"published"
+  title:item.title,category:item.category,country:item.country||"Worldwide",
+  description:item.description,eligibility:item.eligibility,
+  official_url:item.official_url,deadline:item.deadline,status:"published"
  });
  if(insertError){showMessage("Publish error: "+insertError.message,true);return;}
  const {error:updateError}=await db.from("opportunity_inbox")
@@ -329,7 +358,6 @@ async function approveInbox(id){
  await loadOpportunities();
  await loadStats();
 }
-
 async function rejectInbox(id){
  const {error}=await db.from("opportunity_inbox")
   .update({review_status:"rejected"}).eq("id",id);
@@ -366,7 +394,6 @@ async function loadApplications(){
   </div>
  `).join("");
 }
-
 async function updateApplication(id){
  const status=document.getElementById("application-"+id).value;
  const {error}=await db.from("applications").update({status}).eq("id",id);
@@ -381,7 +408,7 @@ async function updateApplication(id){
  if(!allowed)return;
  await Promise.all([
   loadWhatsApp(),loadStats(),loadOpportunities(),
-  loadInbox(),loadApplications()
+  loadTrash(),loadInbox(),loadApplications()
  ]);
 })();
 </script>
