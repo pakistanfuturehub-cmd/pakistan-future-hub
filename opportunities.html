@@ -1,221 +1,244 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Opportunities | Pakistan Future Hub</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f2f7f4;
-      color: #183b2b;
-    }
-    header {
-      background: #176b45;
-      color: white;
-      padding: 25px 18px;
-      text-align: center;
-    }
-    header h1 { margin: 0 0 10px; }
-    main { max-width: 950px; margin: 25px auto; padding: 15px; }
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    input, select {
-      padding: 12px;
-      border: 1px solid #ccd9d0;
-      border-radius: 7px;
-      font-size: 15px;
-      background: white;
-    }
-    input { flex: 1; min-width: 190px; }
-    select { min-width: 170px; }
-    .opportunity {
-      background: white;
-      padding: 22px;
-      margin-bottom: 16px;
-      border-radius: 11px;
-      box-shadow: 0 3px 14px #0000000d;
-    }
-    .opportunity h2 { color: #176b45; margin-top: 0; }
-    .category {
-      display: inline-block;
-      background: #e4f3e9;
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: bold;
-    }
-    .official {
-      display: inline-block;
-      margin-top: 10px;
-      color: #176b45;
-      font-weight: bold;
-    }
-    #message {
-      background: white;
-      padding: 20px;
-      border-radius: 9px;
-      text-align: center;
-    }
-    .back {
-      display: block;
-      text-align: center;
-      margin: 25px;
-      color: #176b45;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explore Opportunities | Pakistan Future Hub</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f7f4;color:#18352a}
+header{background:#075c3b;color:white;padding:22px}
+main{max-width:900px;margin:22px auto;padding:0 14px}
+.card{background:white;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0001}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #cbd8d0;border-radius:7px;font-size:15px}
+textarea{min-height:100px}
+button{background:#087548;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:5px 4px 5px 0}
+button:hover{background:#055b37}
+.secondary{background:#52665b}
+.opportunity{border:1px solid #dce6df;padding:16px;border-radius:10px;margin:14px 0}
+.opportunity h3{margin-top:0;color:#075c3b}
+.small{font-size:13px;color:#52665b}
+#notice{padding:12px;border-radius:7px;display:none;margin:12px 0}
+#applicationArea{display:none}
+a{color:#087548}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Explore Opportunities</h1>
-    <p>Scholarships, admissions, jobs, courses and internships</p>
-  </header>
+<header>
+<h1>Pakistan Future Hub</h1>
+<p>Explore Scholarships, Admissions, Jobs, Courses and Internships</p>
+</header>
 
-  <main>
-    <div class="filters">
-      <input id="search" type="search" placeholder="Search opportunities...">
-      <select id="category">
-        <option value="">All Categories</option>
-        <option value="scholarship">Scholarships</option>
-        <option value="admission">Admissions</option>
-        <option value="job">Jobs</option>
-        <option value="course">Courses</option>
-        <option value="internship">Internships</option>
-      </select>
-    </div>
+<main>
+<div class="card">
+<button class="secondary" onclick="location.href='dashboard.html'">Back to Dashboard</button>
+<h2>Explore Opportunities</h2>
+<input id="search" placeholder="Search opportunities..." oninput="renderOpportunities()">
+<select id="category" onchange="renderOpportunities()">
+<option value="">All Categories</option>
+<option value="scholarship">Scholarships</option>
+<option value="admission">University Admissions</option>
+<option value="job">Jobs</option>
+<option value="course">Online Courses</option>
+<option value="internship">Internships</option>
+</select>
+</div>
 
-    <div id="message">Loading opportunities...</div>
-    <div id="list"></div>
+<div id="notice"></div>
+<div id="opportunityList" class="card">Loading opportunities...</div>
 
-    <a class="back" href="dashboard.html">Back to Dashboard</a>
-  </main>
+<section id="applicationArea" class="card">
+<h2>Submit Your Application</h2>
+<p id="selectedTitle"></p>
+<form id="applicationForm">
+<label>Message / Why are you applying?</label>
+<textarea id="message" maxlength="2000" placeholder="Write a short message about your application..."></textarea>
+<button type="submit">Submit Application</button>
+<button type="button" class="secondary" onclick="closeApplication()">Cancel</button>
+</form>
+</section>
 
-  <script>
-    const SUPABASE_URL = "https://aililicolllpqewvzgpl.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
+<section id="successArea" class="card" style="display:none">
+<h2>Application Submitted Successfully!</h2>
+<p id="applicationNumber"></p>
+<p>You can contact Pakistan Future Hub for further guidance.</p>
+<p class="small">Choose a language for your WhatsApp message. WhatsApp will open with a prepared message. You must press Send yourself.</p>
+<button onclick="contactWhatsApp('en')">Contact on WhatsApp - English</button>
+<button onclick="contactWhatsApp('ur')">WhatsApp - اردو</button>
+<button onclick="contactWhatsApp('roman')">WhatsApp - Roman Urdu</button>
+</section>
+</main>
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+<script>
+const SUPABASE_URL="https://aililicolllpqewvzgpl.supabase.co";
+const SUPABASE_KEY="sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-    let opportunities = [];
+let opportunities=[];
+let selectedOpportunity=null;
+let submittedApplication=null;
+let whatsappNumber="";
 
-    function safeLink(url) {
-      try {
-        const parsed = new URL(url);
-        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-          return parsed.href;
-        }
-      } catch (error) {}
-      return "";
-    }
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
 
-    function renderOpportunities() {
-      const search = document.getElementById("search").value
-        .trim().toLowerCase();
-      const category = document.getElementById("category").value;
-      const list = document.getElementById("list");
-      const message = document.getElementById("message");
+function notify(text,error=false){
+ const el=document.getElementById("notice");
+ el.style.display="block";
+ el.style.background=error?"#ffe5e5":"#e1f5e8";
+ el.style.color=error?"#8b2222":"#075c3b";
+ el.textContent=text;
+}
 
-      list.replaceChildren();
+async function loadOpportunities(){
+ const box=document.getElementById("opportunityList");
+ const {data,error}=await db.from("opportunities")
+  .select("id,title,category,description,eligibility,official_url,deadline")
+  .eq("status","published")
+  .order("created_at",{ascending:false});
 
-      const filtered = opportunities.filter(function(item) {
-        const text = [
-          item.title, item.category, item.description,
-          item.eligibility
-        ].join(" ").toLowerCase();
+ if(error){
+  box.textContent="Could not load opportunities: "+error.message;
+  return;
+ }
 
-        const categoryMatch = !category ||
-          String(item.category || "").toLowerCase() === category;
+ opportunities=data||[];
+ renderOpportunities();
+}
 
-        return categoryMatch && text.includes(search);
-      });
+function renderOpportunities(){
+ const search=document.getElementById("search").value.toLowerCase();
+ const category=document.getElementById("category").value;
 
-      if (filtered.length === 0) {
-        message.hidden = false;
-        message.textContent = opportunities.length === 0
-          ? "No published opportunities are available yet. Please check again later."
-          : "No matching opportunities found.";
-        return;
-      }
+ const filtered=opportunities.filter(o=>
+  (!category||o.category===category)&&
+  [o.title,o.description,o.eligibility,o.category]
+   .some(v=>String(v||"").toLowerCase().includes(search))
+ );
 
-      message.hidden = true;
+ const box=document.getElementById("opportunityList");
 
-      filtered.forEach(function(item) {
-        const card = document.createElement("article");
-        card.className = "opportunity";
+ if(!filtered.length){
+  box.textContent="No published opportunities are available yet. Please check again later.";
+  return;
+ }
 
-        const title = document.createElement("h2");
-        title.textContent = item.title || "Opportunity";
+ box.innerHTML=filtered.map(o=>{
+  let official="";
+  try{
+   const u=new URL(o.official_url);
+   if(u.protocol==="https:"||u.protocol==="http:"){
+    official=`<p><a href="${escapeHTML(u.href)}" target="_blank" rel="noopener">Official Website / Apply Link</a></p>`;
+   }
+  }catch(e){}
 
-        const tag = document.createElement("span");
-        tag.className = "category";
-        tag.textContent = item.category || "Opportunity";
+  return `<article class="opportunity">
+   <h3>${escapeHTML(o.title)}</h3>
+   <p><b>Category:</b> ${escapeHTML(o.category)}</p>
+   <p>${escapeHTML(o.description||"")}</p>
+   <p><b>Eligibility:</b> ${escapeHTML(o.eligibility||"Not specified")}</p>
+   <p><b>Deadline:</b> ${escapeHTML(o.deadline||"Not specified")}</p>
+   ${official}
+   <button onclick="startApplication('${escapeHTML(o.id)}')">Apply Now</button>
+  </article>`;
+ }).join("");
+}
 
-        const description = document.createElement("p");
-        description.textContent = item.description || "Details will be announced.";
+async function startApplication(id){
+ const {data:{session},error}=await db.auth.getSession();
 
-        const eligibility = document.createElement("p");
-        eligibility.textContent = "Eligibility: " +
-          (item.eligibility || "Please check the official details.");
+ if(error||!session){
+  location.href="login.html";
+  return;
+ }
 
-        card.append(title, tag, description, eligibility);
+ selectedOpportunity=opportunities.find(o=>o.id===id);
+ if(!selectedOpportunity)return;
 
-        if (item.deadline) {
-          const deadline = document.createElement("p");
-          deadline.textContent = "Deadline: " +
-            new Date(item.deadline + "T00:00:00").toLocaleDateString();
-          card.appendChild(deadline);
-        }
+ document.getElementById("selectedTitle").textContent=
+  "Opportunity: "+selectedOpportunity.title;
 
-        const officialUrl = safeLink(item.official_url);
+ document.getElementById("applicationArea").style.display="block";
+ document.getElementById("successArea").style.display="none";
+ document.getElementById("applicationArea").scrollIntoView({behavior:"smooth"});
+}
 
-        if (officialUrl) {
-          const link = document.createElement("a");
-          link.className = "official";
-          link.href = officialUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Visit Official Website";
-          card.appendChild(link);
-        }
+function closeApplication(){
+ document.getElementById("applicationArea").style.display="none";
+ selectedOpportunity=null;
+}
 
-        list.appendChild(card);
-      });
-    }
+document.getElementById("applicationForm").addEventListener("submit",async e=>{
+ e.preventDefault();
 
-    async function loadOpportunities() {
-      const { data, error } = await supabaseClient
-        .from("opportunities")
-        .select("title, category, description, eligibility, official_url, deadline")
-        .eq("status", "published")
-        .order("created_at", { ascending: false });
+ if(!selectedOpportunity)return;
 
-      const message = document.getElementById("message");
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session){
+  location.href="login.html";
+  return;
+ }
 
-      if (error) {
-        message.textContent = "Could not load opportunities: " + error.message;
-        return;
-      }
+ const message=document.getElementById("message").value.trim();
 
-      opportunities = data || [];
-      renderOpportunities();
-    }
+ const {data,error}=await db.from("applications").insert({
+  student_id:session.user.id,
+  opportunity_id:selectedOpportunity.id,
+  message:message||null,
+  status:"submitted"
+ }).select("id,application_number").single();
 
-    document.getElementById("search").addEventListener("input", renderOpportunities);
-    document.getElementById("category").addEventListener("change", renderOpportunities);
+ if(error){
+  notify("Application could not be submitted: "+error.message,true);
+  return;
+ }
 
-    loadOpportunities();
-  </script>
+ submittedApplication=data;
+ document.getElementById("applicationArea").style.display="none";
+ document.getElementById("successArea").style.display="block";
+ document.getElementById("applicationNumber").textContent=
+  "Your Application Number: "+data.application_number;
+
+ await loadWhatsApp();
+ document.getElementById("successArea").scrollIntoView({behavior:"smooth"});
+});
+
+async function loadWhatsApp(){
+ const {data,error}=await db.from("whatsapp_settings")
+  .select("whatsapp_number").eq("id",true).maybeSingle();
+
+ whatsappNumber=(!error&&data)?String(data.whatsapp_number||"").replace(/\D/g,""):"";
+}
+
+function contactWhatsApp(language){
+ if(!submittedApplication){
+  notify("Please submit an application first.",true);
+  return;
+ }
+
+ if(!whatsappNumber){
+  notify("WhatsApp contact number is not available right now.",true);
+  return;
+ }
+
+ const number=submittedApplication.application_number;
+ const messages={
+  en:`Hello Pakistan Future Hub, my application has been submitted successfully. My application number is ${number}. I would like further guidance. Thank you.`,
+  ur:`السلام علیکم پاکستان فیوچر ہب، میری درخواست کامیابی سے جمع ہو گئی ہے۔ میرا درخواست نمبر ${number} ہے۔ براہ کرم مزید رہنمائی فرمائیں۔ شکریہ۔`,
+  roman:`Assalam o Alaikum Pakistan Future Hub, meri application kamyabi se submit ho gayi hai. Mera application number ${number} hai. Bara-e-karam mazeed rehnumai farmayein. Shukriya.`
+ };
+
+ const url="https://wa.me/"+whatsappNumber+"?text="+
+  encodeURIComponent(messages[language]);
+
+ window.open(url,"_blank","noopener");
+}
+
+loadOpportunities();
+</script>
 </body>
 </html>
