@@ -1,125 +1,140 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Dashboard | Pakistan Future Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f2f7f4;
-      color: #18352b;
+      color: #183b2b;
     }
     header {
-      background: #075c43;
+      background: #176b45;
       color: white;
-      padding: 24px 15px;
-      text-align: center;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    nav {
-      background: #064b38;
-      padding: 12px;
-      text-align: center;
-    }
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin: 8px;
+    header h2 { margin: 0; font-size: 20px; }
+    button {
+      background: white;
+      color: #176b45;
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 15px;
       font-weight: bold;
+      cursor: pointer;
     }
     main {
-      max-width: 900px;
-      margin: 25px auto;
-      padding: 16px;
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 20px;
     }
-    .card {
+    .welcome, .card {
       background: white;
-      padding: 20px;
-      margin-bottom: 16px;
+      padding: 22px;
       border-radius: 12px;
-      box-shadow: 0 2px 8px #00000010;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 14px #0000000d;
     }
-    .card h3 { color: #087653; }
-    .notice {
-      background: #fff4d6;
-      padding: 14px;
-      border-radius: 8px;
-      line-height: 1.5;
+    h1 { color: #176b45; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
     }
-    .link {
+    .card h3 { color: #176b45; margin-top: 0; }
+    .card a {
       display: inline-block;
-      background: #087653;
-      color: white;
-      padding: 10px 15px;
-      border-radius: 7px;
-      text-decoration: none;
       margin-top: 8px;
+      color: #176b45;
+      font-weight: bold;
     }
-    footer {
-      text-align: center;
-      padding: 20px;
-      background: #075c43;
-      color: white;
-    }
+    #status { text-align: center; padding: 30px; }
   </style>
 </head>
 <body>
+  <div id="status">Loading your dashboard...</div>
 
-  <header>
-    <h1>Student Dashboard</h1>
-    <p>Pakistan Future Hub</p>
-  </header>
+  <div id="dashboard" hidden>
+    <header>
+      <h2>Pakistan Future Hub</h2>
+      <button id="logoutButton">Logout</button>
+    </header>
 
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="opportunities.html">Opportunities</a>
-    <a href="login.html">Login</a>
-  </nav>
+    <main>
+      <section class="welcome">
+        <h1>Welcome, Student!</h1>
+        <p id="studentEmail"></p>
+        <p>Your student dashboard is ready.</p>
+      </section>
 
-  <main>
-    <section class="card">
-      <h2>Welcome, Student!</h2>
-      <p>Your future opportunities will appear here.</p>
-    </section>
+      <div class="grid">
+        <section class="card">
+          <h3>Find Opportunities</h3>
+          <p>Explore scholarships, admissions, jobs and internships.</p>
+          <a href="opportunities.html">Explore Opportunities</a>
+        </section>
 
-    <section class="notice">
-      <strong>Development notice:</strong>
-      This dashboard is currently a design preview.
-      Student login, personal profiles and application records
-      will be connected securely before launch.
-    </section>
+        <section class="card">
+          <h3>My Profile</h3>
+          <p>View and manage your student profile.</p>
+          <a href="profile.html">Open Profile</a>
+        </section>
 
-    <section class="card">
-      <h3>👤 My Profile</h3>
-      <p>Your education and contact profile will be available here.</p>
-      <p>Status: Coming Soon</p>
-    </section>
+        <section class="card">
+          <h3>My Applications</h3>
+          <p>View your submitted applications.</p>
+          <a href="applications.html">View Applications</a>
+        </section>
+      </div>
+    </main>
+  </div>
 
-    <section class="card">
-      <h3>🎓 Find Scholarships</h3>
-      <p>Explore scholarship opportunities for your education.</p>
-      <a class="link" href="opportunities.html">Explore Opportunities</a>
-    </section>
+  <script>
+    const SUPABASE_URL = "https://aililicolllpqewvzgpl.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
 
-    <section class="card">
-      <h3>📄 My Applications</h3>
-      <p>Track your submitted applications and their status.</p>
-      <p>Status: Coming Soon</p>
-    </section>
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-    <section class="card">
-      <h3>🔔 Notifications</h3>
-      <p>Important updates and reminders will appear here.</p>
-      <p>Status: Coming Soon</p>
-    </section>
-  </main>
+    async function loadDashboard() {
+      const { data, error } = await supabaseClient.auth.getSession();
 
-  <footer>
-    © 2026 Pakistan Future Hub
-  </footer>
+      if (error || !data.session) {
+        window.location.replace("login.html");
+        return;
+      }
 
+      document.getElementById("studentEmail").textContent =
+        data.session.user.email || "";
+
+      document.getElementById("status").hidden = true;
+      document.getElementById("dashboard").hidden = false;
+    }
+
+    document.getElementById("logoutButton").addEventListener("click", async function() {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        alert("Logout failed: " + error.message);
+        return;
+      }
+
+      window.location.href = "login.html";
+    });
+
+    loadDashboard();
+  </script>
 </body>
 </html>
