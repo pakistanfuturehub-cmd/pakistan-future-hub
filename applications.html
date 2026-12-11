@@ -1,101 +1,146 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Applications | Pakistan Future Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding: 20px;
       font-family: Arial, sans-serif;
       background: #f2f7f4;
-      color: #18352b;
+      color: #183b2b;
     }
-    header {
-      background: #075c43;
-      color: white;
-      text-align: center;
-      padding: 24px 15px;
-    }
-    main {
-      max-width: 800px;
+    .container {
+      max-width: 850px;
       margin: 25px auto;
-      padding: 16px;
     }
-    .card {
+    h1 { color: #176b45; text-align: center; }
+    .application {
       background: white;
       padding: 20px;
-      margin-bottom: 16px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px #00000010;
+      border-radius: 10px;
+      margin: 15px 0;
+      box-shadow: 0 3px 14px #0000000d;
     }
-    .notice {
-      background: #fff4d6;
-      padding: 14px;
-      border-radius: 8px;
-      line-height: 1.5;
-    }
+    .application h3 { color: #176b45; margin-top: 0; }
     .status {
       display: inline-block;
-      background: #e9f1ed;
       padding: 7px 12px;
+      background: #e4f3e9;
       border-radius: 20px;
       font-weight: bold;
+      font-size: 13px;
     }
-    a { color: #087653; }
-    footer {
-      text-align: center;
+    #message {
+      background: white;
       padding: 20px;
+      border-radius: 10px;
+      text-align: center;
     }
+    a { color: #176b45; font-weight: bold; }
+    .back { display: block; text-align: center; margin-top: 25px; }
   </style>
 </head>
 <body>
-
-  <header>
+  <div class="container">
     <h1>My Applications</h1>
-    <p>Pakistan Future Hub</p>
-  </header>
+    <p style="text-align:center">Track your submitted applications here.</p>
 
-  <main>
-    <section class="card">
-      <h2>Application Tracking</h2>
-      <p>Track your scholarship, admission, job and internship applications here.</p>
-    </section>
+    <div id="message">Loading your applications...</div>
+    <div id="applications"></div>
 
-    <section class="notice">
-      <strong>Development notice:</strong>
-      Application submission and tracking are not active yet.
-      This page is a design preview. No real application has been submitted.
-    </section>
+    <a class="back" href="dashboard.html">Back to Dashboard</a>
+  </div>
 
-    <section class="card">
-      <h3>📄 Your Applications</h3>
-      <p>No application records are available yet.</p>
-      <p class="status">System Coming Soon</p>
-    </section>
+  <script>
+    const SUPABASE_URL = "https://aililicolllpqewvzgpl.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
 
-    <section class="card">
-      <h3>Application Status Guide</h3>
-      <p><strong>Submitted:</strong> Application received by the platform.</p>
-      <p><strong>Under Review:</strong> Platform team is checking the application.</p>
-      <p><strong>More Information Required:</strong> Additional details may be needed.</p>
-      <p><strong>Completed:</strong> Platform review has been completed.</p>
-      <p><strong>Important:</strong> Platform review does not mean official selection or admission.</p>
-    </section>
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-    <p style="text-align:center;">
-      <a href="dashboard.html">Back to Dashboard</a>
-      &nbsp; | &nbsp;
-      <a href="opportunities.html">Explore Opportunities</a>
-    </p>
-  </main>
+    function readableStatus(status) {
+      const labels = {
+        submitted: "Submitted",
+        under_review: "Under Review",
+        more_information_required: "More Information Required",
+        completed: "Completed"
+      };
+      return labels[status] || status;
+    }
 
-  <footer>
-    © 2026 Pakistan Future Hub
-  </footer>
+    async function loadApplications() {
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
 
+      if (sessionError || !sessionData.session) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const userId = sessionData.session.user.id;
+
+      const { data, error } = await supabaseClient
+        .from("applications")
+        .select("application_number, status, created_at, message, opportunities(title)")
+        .eq("student_id", userId)
+        .order("created_at", { ascending: false });
+
+      const message = document.getElementById("message");
+      const list = document.getElementById("applications");
+
+      if (error) {
+        message.textContent = "Could not load applications: " + error.message;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        message.textContent = "You have not submitted any applications yet.";
+        return;
+      }
+
+      message.textContent = "Your applications are shown below.";
+
+      data.forEach(function(app) {
+        const card = document.createElement("section");
+        card.className = "application";
+
+        const heading = document.createElement("h3");
+        heading.textContent = app.opportunities?.title || "Opportunity";
+
+        const number = document.createElement("p");
+        number.textContent = "Application ID: " + app.application_number;
+
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = readableStatus(app.status);
+
+        const date = document.createElement("p");
+        date.textContent = "Submitted: " +
+          new Date(app.created_at).toLocaleDateString();
+
+        card.appendChild(heading);
+        card.appendChild(number);
+        card.appendChild(status);
+        card.appendChild(date);
+
+        if (app.message) {
+          const details = document.createElement("p");
+          details.textContent = "Your message: " + app.message;
+          card.appendChild(details);
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    loadApplications();
+  </script>
 </body>
-        </html>
-        
+</html>
