@@ -90,7 +90,7 @@ async function loadPage() {
 
   const {data,error} = await db
     .from("opportunities")
-    .select("id,title,category,country,description,eligibility,official_url,deadline")
+    .select("id,title,category,country,description,eligibility,deadline")
     .eq("status","published")
     .is("deleted_at", null)
     .order("created_at",{ascending:false});
@@ -166,10 +166,6 @@ function renderOpportunities() {
 
       ${o.deadline
         ? `<p><b>Deadline:</b> ${escapeHTML(o.deadline)}</p>`
-        : ""}
-
-      ${o.official_url
-        ? `<p><a href="${escapeHTML(o.official_url)}" target="_blank" rel="noopener">Official Website</a></p>`
         : ""}
 
       <button onclick="showApplyForm('${o.id}')">
