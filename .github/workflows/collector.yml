@@ -17,19 +17,24 @@ jobs:
           python3 - <<'PY'
           import os
           import json
+          import re
           import urllib.request
           import urllib.parse
           import urllib.error
           import xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from html import unescape
+          from datetime import datetime
 
           base = os.environ["SUPABASE_URL"].rstrip("/")
           key = os.environ["SUPABASE_SECRET"]
 
           if not key:
-              raise Exception("GitHub secret SUPABASE_SERVICE_ROLE_KEY is missing")
+              raise Exception("SUPABASE_SERVICE_ROLE_KEY is missing")
 
           headers = {
               "apikey": key,
+              "Authorization": "Bearer " + key,
               "Content-Type": "application/json",
               "Accept": "application/json"
           }
@@ -46,8 +51,22 @@ jobs:
                   return urllib.request.urlopen(req, timeout=30)
               except urllib.error.HTTPError as e:
                   details = e.read().decode("utf-8", errors="replace")
-                  print("SUPABASE HTTP ERROR:", e.code)
-                  print("SUPABASE MESSAGE:", details[:1500])
+                  print("HTTP ERROR:", e.code, details[:500])
+                  raise
+
+          def save_record(record):
+              try:
+                  with request(
+                      base + "/rest/v1/opportunity_inbox",
+                      record,
+                      {"Prefer": "return=minimal"}
+                  ):
+                      print("Added:", record["title"])
+                      return True
+              except urllib.error.HTTPError as e:
+                  if e.code == 409:
+                      print("Duplicate skipped:", record["title"])
+                      return False
                   raise
 
           print("Connecting to Supabase...")
@@ -60,13 +79,14 @@ jobs:
           with request(base + "/rest/v1/opportunity_sources?" + query) as response:
               sources = json.loads(response.read())
 
-          print("Active sources found:", len(sources))
+          print("Active RSS sources found:", len(sources))
 
           total = 0
 
+          # RSS AND ATOM COLLECTION
           for source in sources:
               feed_url = source["source_url"]
-              print("Checking source:", source["source_name"])
+              print("Checking RSS source:", source["source_name"])
 
               try:
                   feed_request = urllib.request.Request(
@@ -132,22 +152,126 @@ jobs:
                           "review_status": "pending_review"
                       }
 
-                      try:
-                          with request(
-                              base + "/rest/v1/opportunity_inbox",
-                              record,
-                              {"Prefer": "return=minimal"}
-                          ):
-                              total += 1
-
-                      except urllib.error.HTTPError as e:
-                          if e.code == 409:
-                              print("Duplicate skipped:", record["title"])
-                          else:
-                              raise
+                      if save_record(record):
+                          total += 1
 
               except Exception as e:
-                  print("Source error:", str(e)[:500])
+                  print("RSS source error:", str(e)[:500])
+
+          # HEC OFFICIAL ACTIVE SCHOLARSHIPS PAGE
+          print("Checking HEC official scholarships...")
+
+          class HECParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links = []
+                  self.current_href = None
+                  self.current_text = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "a":
+                      self.current_href = dict(attrs).get("href")
+                      self.current_text = []
+
+              def handle_data(self, data):
+                  if self.current_href is not None:
+                      self.current_text.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "a" and self.current_href is not None:
+                      text = " ".join(" ".join(self.current_text).split())
+                      self.links.append((text, self.current_href))
+                      self.current_href = None
+                      self.current_text = []
+
+          hec_url = (
+              "https://www.hec.gov.pk/english/services/students/"
+              "HRD/Pages/Active-Scholarships.aspx"
+          )
+
+          try:
+              req = urllib.request.Request(
+                  hec_url,
+                  headers={"User-Agent": "Mozilla/5.0 PakistanFutureHub/1.0"}
+              )
+
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  html_data = response.read().decode("utf-8", errors="replace")
+
+              parser = HECParser()
+              parser.feed(html_data)
+
+              hec_count = 0
+
+              for link_text, href in parser.links:
+                  if not re.search(r"open\s+till|open\s+until", link_text, re.I):
+                      continue
+
+                  deadline_match = re.search(
+                      r"open\s+(?:till|until)\s+(.+?)(?:\)|$)",
+                      link_text,
+                      re.I
+                  )
+
+                  deadline = None
+
+                  if deadline_match:
+                      date_text = deadline_match.group(1).strip()
+
+                      for date_format in (
+                          "%A, %B %d, %Y",
+                          "%A, %d %B %Y",
+                          "%d %B %Y",
+                          "%B %d, %Y"
+                      ):
+                          try:
+                              deadline = datetime.strptime(
+                                  date_text, date_format
+                              ).date().isoformat()
+                              break
+                          except ValueError:
+                              pass
+
+                  title = re.sub(
+                      r"\s*\(?\s*open\s+(?:till|until).*?$",
+                      "",
+                      link_text,
+                      flags=re.I
+                  ).strip()
+
+                  if not title:
+                      continue
+
+                  official_url = urllib.parse.urljoin(hec_url, href)
+
+                  record = {
+                      "title": unescape(title)[:500],
+                      "category": "scholarship",
+                      "country": "Pakistan",
+                      "description": (
+                          "Listed on the HEC official Active Scholarship "
+                          "Programs page. Check the official source for "
+                          "complete details and eligibility."
+                      ),
+                      "eligibility": (
+                          "Please check eligibility criteria on the official HEC page."
+                      ),
+                      "official_url": official_url,
+                      "deadline": deadline,
+                      "source_name": "HEC Pakistan - Active Scholarships",
+                      "source_url": hec_url,
+                      "external_id": official_url,
+                      "review_status": "pending_review"
+                  }
+
+                  if save_record(record):
+                      total += 1
+                      hec_count += 1
+
+              print("HEC new opportunities:", hec_count)
+
+          except Exception as e:
+              print("HEC collection error:", str(e)[:1000])
 
           print("Collection finished.")
           print("New opportunities submitted:", total)
