@@ -1,120 +1,183 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Profile | Pakistan Future Hub</title>
+  <title>My Profile | Pakistan Future Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding: 20px;
       font-family: Arial, sans-serif;
       background: #f2f7f4;
-      color: #18352b;
+      color: #183b2b;
     }
-    header {
-      background: #075c43;
-      color: white;
-      text-align: center;
-      padding: 24px 15px;
-    }
-    main {
-      max-width: 650px;
+    .container {
+      max-width: 600px;
       margin: 25px auto;
-      padding: 20px;
       background: white;
+      padding: 25px;
       border-radius: 12px;
-      box-shadow: 0 2px 10px #00000012;
+      box-shadow: 0 3px 15px #00000010;
     }
-    h2 { color: #087653; }
-    label {
-      display: block;
-      margin: 14px 0 7px;
-      font-weight: bold;
-    }
-    input, select, textarea {
+    h1 { color: #176b45; text-align: center; }
+    label { display: block; margin-top: 16px; font-weight: bold; }
+    input, select {
       width: 100%;
       padding: 12px;
-      border: 1px solid #bbb;
+      margin-top: 7px;
+      border: 1px solid #ccd9d0;
       border-radius: 7px;
       font-size: 16px;
-    }
-    textarea { min-height: 90px; resize: vertical; }
-    .notice {
-      background: #fff4d6;
-      padding: 13px;
-      border-radius: 8px;
-      line-height: 1.5;
+      background: white;
     }
     button {
       width: 100%;
-      margin-top: 20px;
-      padding: 13px;
-      border: none;
-      border-radius: 7px;
-      background: #087653;
+      padding: 14px;
+      margin-top: 22px;
+      background: #176b45;
       color: white;
+      border: 0;
+      border-radius: 7px;
       font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
     }
-    footer { text-align: center; padding: 20px; }
+    #message { margin-top: 15px; text-align: center; }
+    .back { display: block; text-align: center; margin-top: 20px; color: #176b45; }
   </style>
 </head>
 <body>
+  <div class="container">
+    <h1>My Student Profile</h1>
+    <p id="email" style="text-align:center"></p>
 
-  <header>
-    <h1>Pakistan Future Hub</h1>
-    <p>Student Profile</p>
-  </header>
-
-  <main>
-    <h2>My Education Profile</h2>
-
-    <div class="notice">
-      <strong>Development notice:</strong>
-      This is a preview only. Do not enter real personal information.
-      Secure profile saving will be connected later.
-    </div>
-
-    <form onsubmit="event.preventDefault(); alert('Profile saving is not active yet.');">
-      <label for="name">Full Name</label>
-      <input type="text" id="name" placeholder="Your full name">
+    <form id="profileForm">
+      <label for="fullName">Full Name</label>
+      <input id="fullName" type="text" required>
 
       <label for="city">City</label>
-      <input type="text" id="city" placeholder="Your city">
+      <input id="city" type="text">
 
-      <label for="education">Current Education Level</label>
+      <label for="education">Education Level</label>
       <select id="education">
         <option value="">Select education level</option>
         <option>Matric</option>
         <option>Intermediate</option>
-        <option>Bachelor's</option>
-        <option>Master's</option>
+        <option>DAE</option>
+        <option>Bachelor</option>
+        <option>Master</option>
         <option>MPhil</option>
         <option>PhD</option>
         <option>Other</option>
       </select>
 
       <label for="field">Study Field</label>
-      <input type="text" id="field" placeholder="e.g. Computer Science">
+      <input id="field" type="text" placeholder="e.g. Computer Science">
 
-      <label for="institution">School / College / University</label>
-      <input type="text" id="institution" placeholder="Institution name">
+      <label for="institution">Institution</label>
+      <input id="institution" type="text" placeholder="School, college or university">
 
       <label for="career">Career Interest</label>
-      <textarea id="career" placeholder="What opportunities are you interested in?"></textarea>
+      <input id="career" type="text" placeholder="e.g. Engineering, IT, Teaching">
 
-      <button type="submit">Save Profile (Coming Soon)</button>
+      <button id="saveButton" type="submit">Save Profile</button>
+      <div id="message"></div>
     </form>
 
-    <p style="text-align:center;">
-      <a href="dashboard.html">Back to Dashboard</a>
-    </p>
-  </main>
+    <a class="back" href="dashboard.html">Back to Dashboard</a>
+  </div>
 
-  <footer>
-    © 2026 Pakistan Future Hub
-  </footer>
+  <script>
+    const SUPABASE_URL = "https://aililicolllpqewvzgpl.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
 
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    let currentUser = null;
+
+    async function loadProfile() {
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      currentUser = sessionData.session.user;
+      document.getElementById("email").textContent =
+        currentUser.email || "";
+
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+      if (error) {
+        document.getElementById("message").textContent =
+          "Profile loading error: " + error.message;
+        return;
+      }
+
+      if (data) {
+        document.getElementById("fullName").value = data.full_name || "";
+        document.getElementById("city").value = data.city || "";
+        document.getElementById("education").value = data.education_level || "";
+        document.getElementById("field").value = data.study_field || "";
+        document.getElementById("institution").value = data.institution || "";
+        document.getElementById("career").value = data.career_interest || "";
+      } else {
+        document.getElementById("fullName").value =
+          currentUser.user_metadata?.full_name || "";
+      }
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      if (!currentUser) return;
+
+      const button = document.getElementById("saveButton");
+      const message = document.getElementById("message");
+
+      button.disabled = true;
+      button.textContent = "Saving...";
+      message.textContent = "";
+
+      const profile = {
+        id: currentUser.id,
+        full_name: document.getElementById("fullName").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        education_level: document.getElementById("education").value,
+        study_field: document.getElementById("field").value.trim(),
+        institution: document.getElementById("institution").value.trim(),
+        career_interest: document.getElementById("career").value.trim()
+      };
+
+      const { error } = await supabaseClient
+        .from("profiles")
+        .upsert(profile, { onConflict: "id" });
+
+      if (error) {
+        message.style.color = "red";
+        message.textContent = "Save failed: " + error.message;
+      } else {
+        message.style.color = "green";
+        message.textContent = "Your profile has been saved successfully!";
+      }
+
+      button.disabled = false;
+      button.textContent = "Save Profile";
+    });
+
+    loadProfile();
+  </script>
 </body>
 </html>
