@@ -449,18 +449,35 @@
       </div>`;
     }).join("");
   }
+async function updateApplication(id) {
+  const select = document.getElementById("app-" + id);
+  const status = select.value;
 
-  async function updateApplication(id) {
-    const status = document.getElementById("app-" + id).value;
-    const {error} = await db.from("applications").update({status}).eq("id",id);
-    if (error) showMessage("pageMessage","Could not update application: " + error.message,false);
-    else { showMessage("pageMessage","Application status updated."); await loadApplications(); }
+  showMessage("pageMessage", "Saving application status...");
+
+  const { data, error } = await db
+    .from("applications")
+    .update({ status: status })
+    .eq("id", id)
+    .select("id,status")
+    .maybeSingle();
+
+  if (error) {
+    showMessage("pageMessage", "Update failed: " + error.message, false);
+    return;
   }
 
-  (async function init() {
-    const allowed = await requireAdmin();
-    if (allowed) await refreshAll();
-  })();
-</script>
-</body>
-</html>
+  if (!data) {
+    showMessage(
+      "pageMessage",
+      "No application was updated. Please check admin permissions.",
+      false
+    );
+    return;
+  }
+
+  showMessage("pageMessage", "Status saved successfully: " + data.status);
+  await loadApplications();
+  await loadStats();
+}
+  
