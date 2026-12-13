@@ -1,0 +1,21 @@
+
+{
+  "id": "/opportunities.html",
+  "name": "Pakistan Future Hub Student",
+  "short_name": "PFH Student",
+  "description": "Scholarships, admissions, jobs and courses for Pakistani students.",
+  "start_url": "/opportunities.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f7f4",
+  "theme_color": "#126b45",
+  "icons": [
+    {
+      "src": "/student-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
