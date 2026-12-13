@@ -1,9 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Login | Pakistan Future Hub</title>
+
+  <link rel="manifest" href="/admin-manifest.json">
+  <link rel="icon" href="/admin-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/admin-icon.svg">
+  <meta name="theme-color" content="#123c70">
+
   <style>
     * { box-sizing: border-box; }
     body {
@@ -101,6 +108,7 @@
   <footer>© 2026 Pakistan Future Hub</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
     const SUPABASE_URL =
       "https://aililicolllpqewvzgpl.supabase.co";
@@ -157,6 +165,15 @@
         button.textContent = "Admin Login";
       }
     });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("/service-worker.js")
+          .catch(function(error) {
+            console.error("Service Worker registration failed:", error);
+          });
+      });
+    }
   </script>
 </body>
 </html>
