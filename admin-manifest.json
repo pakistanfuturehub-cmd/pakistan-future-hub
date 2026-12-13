@@ -1,0 +1,21 @@
+
+{
+  "id": "/admin-dashboard.html",
+  "name": "Pakistan Future Hub Admin",
+  "short_name": "PFH Admin",
+  "description": "Pakistan Future Hub Administration App",
+  "start_url": "/admin-login.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f7f4",
+  "theme_color": "#126b45",
+  "icons": [
+    {
+      "src": "/admin-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
