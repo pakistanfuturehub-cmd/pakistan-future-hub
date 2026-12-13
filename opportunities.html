@@ -2,34 +2,157 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Explore Opportunities | Pakistan Future Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#126b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pakistan Future Hub">
+
+<title>Student App | Pakistan Future Hub</title>
+
+<link rel="manifest" href="/student-manifest.json">
+<link rel="icon" href="/student-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/student-icon.svg">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f7f4;color:#18352a}
-header{background:#126b45;color:white;padding:22px 16px;text-align:center}
-main{max-width:900px;margin:22px auto;padding:0 14px}
-.panel,.card{background:white;padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 9px #00000012}
-input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccd8d0;border-radius:8px;font-size:15px}
-button{background:#137347;color:white;border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-size:15px;margin:5px 4px 5px 0}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f2f7f4;
+ color:#18352a;
+ padding-bottom:25px;
+}
+
+header{
+ background:linear-gradient(135deg,#126b45,#064b32);
+ color:white;
+ padding:25px 16px;
+ text-align:center;
+ border-radius:0 0 22px 22px;
+}
+
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;font-size:14px}
+
+main{
+ max-width:900px;
+ margin:20px auto;
+ padding:0 14px;
+}
+
+.panel,.card{
+ background:white;
+ padding:18px;
+ border-radius:15px;
+ margin-bottom:16px;
+ box-shadow:0 3px 12px #00000010;
+}
+
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ margin:8px 0 14px;
+ border:1px solid #ccd8d0;
+ border-radius:10px;
+ font-size:15px;
+ background:white;
+}
+
+button{
+ background:#137347;
+ color:white;
+ border:0;
+ padding:12px 17px;
+ border-radius:10px;
+ cursor:pointer;
+ font-size:15px;
+ margin:5px 4px 5px 0;
+}
+
+button:active{transform:scale(.97)}
 .secondary{background:#53675d}
 .whatsapp{background:#168b50}
+
+.install-btn{
+ background:#ffffff;
+ color:#126b45;
+ font-weight:bold;
+ border:2px solid white;
+ margin-top:12px;
+}
+
 .hidden{display:none}
-.meta{color:#52675b;font-size:14px}
-h2{margin-top:0}
+.meta{color:#52675b;font-size:14px;line-height:1.6}
+h2{margin-top:0;font-size:20px}
+h3{font-size:18px}
+
+.card{
+ border-left:4px solid #137347;
+}
+
+.card p{line-height:1.6;overflow-wrap:anywhere}
+
+.badge{
+ display:inline-block;
+ background:#e5f4eb;
+ color:#126b45;
+ padding:6px 10px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+}
+
+footer{
+ text-align:center;
+ color:#64756b;
+ font-size:13px;
+ padding:15px;
+}
+
+a{color:#126b45;font-weight:bold}
+
+@media(min-width:650px){
+ header{padding:32px}
+ header h1{font-size:32px}
+ main{margin-top:28px}
+ .panel,.card{padding:23px}
+}
+
+@media(max-width:400px){
+ header h1{font-size:22px}
+ main{padding:0 10px}
+ .panel,.card{padding:14px}
+ button{font-size:14px}
+}
+
+@media(display-mode:standalone){
+ body{padding-top:env(safe-area-inset-top)}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>Explore Opportunities</h1>
-<p>Scholarships, admissions, jobs, courses and internships</p>
+<h1>🎓 Pakistan Future Hub</h1>
+<p>Your Future, Your Opportunities</p>
+
+<button id="installButton" class="install-btn hidden">
+📲 Install Student App
+</button>
 </header>
 
 <main>
+
 <section class="panel">
-<input id="search" placeholder="Search opportunities..." oninput="renderOpportunities()">
+<h2>Explore Opportunities</h2>
+<p class="meta">Find scholarships, admissions, jobs, courses and internships.</p>
+
+<input id="search" placeholder="🔎 Search opportunities..." oninput="renderOpportunities()">
 
 <label>Category</label>
 <select id="category" onchange="renderOpportunities()">
@@ -48,252 +171,312 @@ h2{margin-top:0}
 </section>
 
 <div id="message" class="panel">Loading opportunities...</div>
+
 <div id="opportunityList"></div>
 
-<p><a href="dashboard.html">Back to Dashboard</a></p>
+<section class="panel">
+<h3>Student Navigation</h3>
+<button onclick="location.href='dashboard.html'">🏠 Dashboard</button>
+<button class="secondary" onclick="location.href='applications.html'">📋 My Applications</button>
+<button class="secondary" onclick="location.href='profile.html'">👤 My Profile</button>
+</section>
+
 </main>
+
+<footer>
+<p>Pakistan Future Hub</p>
+<p>Empowering Pakistani Students</p>
+</footer>
 
 <script>
 const SUPABASE_URL = "https://aililicolllpqewvzgpl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_9Si7U9Xo9wVL35H2tdq5CA_N6r-Uv9f";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
 
 let opportunities = [];
 let whatsappNumber = "";
+let deferredInstallPrompt = null;
 
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[c]);
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
 }
 
+/* PWA INSTALLATION */
+
+const installButton = document.getElementById("installButton");
+
+window.addEventListener("beforeinstallprompt", event => {
+ event.preventDefault();
+ deferredInstallPrompt = event;
+ installButton.classList.remove("hidden");
+});
+
+installButton.addEventListener("click", async () => {
+ if (!deferredInstallPrompt) return;
+
+ deferredInstallPrompt.prompt();
+
+ await deferredInstallPrompt.userChoice;
+
+ deferredInstallPrompt = null;
+ installButton.classList.add("hidden");
+});
+
+window.addEventListener("appinstalled", () => {
+ installButton.classList.add("hidden");
+ deferredInstallPrompt = null;
+});
+
+/* SERVICE WORKER */
+
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", async () => {
+  try {
+   await navigator.serviceWorker.register("/service-worker.js");
+  } catch (error) {
+   console.error("Service worker error:", error);
+  }
+ });
+}
+
+/* LOAD STUDENT PAGE */
+
 async function loadPage() {
-  const {data:{session}, error:sessionError} = await db.auth.getSession();
 
-  if (sessionError || !session) {
-    location.href = "login.html";
-    return;
-  }
+ const {data:{session},error:sessionError} =
+  await db.auth.getSession();
 
-  const {data:settings} = await db
-    .from("whatsapp_settings")
-    .select("whatsapp_number")
-    .eq("id", true)
-    .maybeSingle();
+ if (sessionError || !session) {
+  location.href = "login.html";
+  return;
+ }
 
-  whatsappNumber = settings?.whatsapp_number || "";
+ const {data:settings} = await db
+  .from("whatsapp_settings")
+  .select("whatsapp_number")
+  .eq("id",true)
+  .maybeSingle();
 
-  const {data,error} = await db
-    .from("opportunities")
-    .select("id,title,category,country,description,eligibility,deadline")
-    .eq("status","published")
-    .is("deleted_at", null)
-    .order("created_at",{ascending:false});
+ whatsappNumber = settings?.whatsapp_number || "";
 
-  if (error) {
-    document.getElementById("message").textContent =
-      "Error loading opportunities: " + error.message;
-    return;
-  }
+ const {data,error} = await db
+  .from("opportunities")
+  .select("id,title,category,country,description,eligibility,deadline")
+  .eq("status","published")
+  .is("deleted_at",null)
+  .order("created_at",{ascending:false});
 
-  opportunities = data || [];
-
+ if (error) {
   document.getElementById("message").textContent =
-    opportunities.length
-      ? "Available Opportunities"
-      : "No published opportunities are available yet. Please check again later.";
+   "Error loading opportunities: " + error.message;
+  return;
+ }
 
-  const countries = [
-    ...new Set(opportunities.map(o => o.country || "Worldwide"))
-  ].sort();
+ opportunities = data || [];
 
-  const countrySelect = document.getElementById("country");
+ document.getElementById("message").textContent =
+  opportunities.length
+   ? "Available Opportunities: " + opportunities.length
+   : "No published opportunities are available yet.";
 
-  countries.forEach(country => {
-    const option = document.createElement("option");
-    option.value = country;
-    option.textContent = country;
-    countrySelect.appendChild(option);
-  });
+ const countries = [
+  ...new Set(opportunities.map(o => o.country || "Worldwide"))
+ ].sort();
 
-  renderOpportunities();
+ const countrySelect = document.getElementById("country");
+
+ countries.forEach(country => {
+  const option = document.createElement("option");
+  option.value = country;
+  option.textContent = country;
+  countrySelect.appendChild(option);
+ });
+
+ renderOpportunities();
 }
 
 function renderOpportunities() {
-  const search = document.getElementById("search").value.toLowerCase();
-  const category = document.getElementById("category").value;
-  const country = document.getElementById("country").value;
 
-  const filtered = opportunities.filter(o =>
-    (!category || o.category === category) &&
-    (!country || (o.country || "Worldwide") === country) &&
-    [o.title,o.description,o.country,o.category]
-      .join(" ")
-      .toLowerCase()
-      .includes(search)
-  );
+ const search = document.getElementById("search").value.toLowerCase();
+ const category = document.getElementById("category").value;
+ const country = document.getElementById("country").value;
 
-  const list = document.getElementById("opportunityList");
+ const filtered = opportunities.filter(o =>
+  (!category || o.category === category) &&
+  (!country || (o.country || "Worldwide") === country) &&
+  [o.title,o.description,o.country,o.category]
+   .join(" ")
+   .toLowerCase()
+   .includes(search)
+ );
 
-  if (!filtered.length) {
-    list.innerHTML =
-      '<div class="panel">No matching opportunities found.</div>';
-    return;
-  }
+ const list = document.getElementById("opportunityList");
 
-  list.innerHTML = filtered.map(o => `
-    <article class="card">
-      <h2>${escapeHTML(o.title)}</h2>
+ if (!filtered.length) {
+  list.innerHTML =
+   '<div class="panel">No matching opportunities found.</div>';
+  return;
+ }
 
-      <p class="meta">
-        🌍 Country: ${escapeHTML(o.country || "Worldwide")}
-      </p>
+ list.innerHTML = filtered.map(o => `
+  <article class="card">
+   <span class="badge">${escapeHTML(o.category)}</span>
 
-      <p class="meta">
-        Category: ${escapeHTML(o.category)}
-      </p>
+   <h2>${escapeHTML(o.title)}</h2>
 
-      <p>${escapeHTML(o.description)}</p>
+   <p class="meta">
+    🌍 Country: ${escapeHTML(o.country || "Worldwide")}
+   </p>
 
-      ${o.eligibility
-        ? `<p><b>Eligibility:</b> ${escapeHTML(o.eligibility)}</p>`
-        : ""}
+   <p>${escapeHTML(o.description)}</p>
 
-      ${o.deadline
-        ? `<p><b>Deadline:</b> ${escapeHTML(o.deadline)}</p>`
-        : ""}
+   ${o.eligibility
+    ? `<p><b>Eligibility:</b> ${escapeHTML(o.eligibility)}</p>`
+    : ""}
 
-      <button onclick="showApplyForm('${o.id}')">
-        Apply Now
-      </button>
+   ${o.deadline
+    ? `<p><b>Deadline:</b> ${escapeHTML(o.deadline)}</p>`
+    : ""}
 
-      <div id="apply-${o.id}" class="hidden"></div>
-    </article>
-  `).join("");
+   <button onclick="showApplyForm('${o.id}')">
+    Apply Now
+   </button>
+
+   <div id="apply-${o.id}" class="hidden"></div>
+  </article>
+ `).join("");
 }
 
 function showApplyForm(id) {
-  const area = document.getElementById("apply-" + id);
 
-  area.classList.remove("hidden");
+ const area = document.getElementById("apply-" + id);
 
-  area.innerHTML = `
-    <hr>
-    <h3>Application</h3>
+ area.classList.remove("hidden");
 
-    <label>Why are you interested? (Required)</label>
+ area.innerHTML = `
+  <hr>
+  <h3>Application</h3>
 
-    <textarea
-      id="message-${id}"
-      rows="4"
-      required
-      placeholder="Write your application message">
-    </textarea>
+  <label>Why are you interested? (Required)</label>
 
-    <button onclick="submitApplication('${id}')">
-      Submit Application
-    </button>
+  <textarea
+   id="message-${id}"
+   rows="4"
+   required
+   placeholder="Write your application message"></textarea>
 
-    <p id="result-${id}"></p>
-  `;
+  <button onclick="submitApplication('${id}')">
+   Submit Application
+  </button>
+
+  <p id="result-${id}"></p>
+ `;
 }
 
 async function submitApplication(id) {
-  const messageBox = document.getElementById("message-" + id);
-  const result = document.getElementById("result-" + id);
-  const message = messageBox.value.trim();
 
-  if (!message) {
-    result.textContent = "Please write your application message.";
-    return;
-  }
+ const messageBox = document.getElementById("message-" + id);
+ const result = document.getElementById("result-" + id);
+ const message = messageBox.value.trim();
 
-  const {data:{session}} = await db.auth.getSession();
+ if (!message) {
+  result.textContent = "Please write your application message.";
+  return;
+ }
 
-  if (!session) {
-    location.href = "login.html";
-    return;
-  }
+ const {data:{session}} = await db.auth.getSession();
 
-  result.textContent = "Submitting application...";
+ if (!session) {
+  location.href = "login.html";
+  return;
+ }
 
-  const {data,error} = await db
-    .from("applications")
-    .insert({
-      student_id: session.user.id,
-      opportunity_id: id,
-      message: message,
-      status: "submitted"
-    })
-    .select("application_number")
-    .single();
+ result.textContent = "Submitting application...";
 
-  if (error) {
-    result.textContent = error.code === "23505"
-      ? "You have already applied for this opportunity."
-      : "Application error: " + error.message;
-    return;
-  }
+ const {data,error} = await db
+  .from("applications")
+  .insert({
+   student_id:session.user.id,
+   opportunity_id:id,
+   message:message,
+   status:"submitted"
+  })
+  .select("application_number")
+  .single();
 
-  result.innerHTML = `
-    <p><b>Application submitted successfully!</b></p>
-    <p>Application Number: ${escapeHTML(data.application_number)}</p>
-    <p>WhatsApp par apni application ke baare mein rabta karein:</p>
+ if (error) {
+  result.textContent = error.code === "23505"
+   ? "You have already applied for this opportunity."
+   : "Application error: " + error.message;
+  return;
+ }
 
-    <button class="whatsapp"
-      onclick="openWhatsApp('${id}','English',${Number(data.application_number)})">
-      English
-    </button>
+ result.innerHTML = `
+  <p><b>Application submitted successfully!</b></p>
+  <p>Application Number: ${escapeHTML(data.application_number)}</p>
+  <p>WhatsApp par apni application ke baare mein rabta karein:</p>
 
-    <button class="whatsapp"
-      onclick="openWhatsApp('${id}','Urdu',${Number(data.application_number)})">
-      اردو
-    </button>
+  <button class="whatsapp"
+   onclick="openWhatsApp('${id}','English',${Number(data.application_number)})">
+   English
+  </button>
 
-    <button class="whatsapp"
-      onclick="openWhatsApp('${id}','Roman Urdu',${Number(data.application_number)})">
-      Roman Urdu
-    </button>
-  `;
+  <button class="whatsapp"
+   onclick="openWhatsApp('${id}','Urdu',${Number(data.application_number)})">
+   اردو
+  </button>
+
+  <button class="whatsapp"
+   onclick="openWhatsApp('${id}','Roman Urdu',${Number(data.application_number)})">
+   Roman Urdu
+  </button>
+ `;
 }
 
-function openWhatsApp(id, language, applicationNumber) {
-  if (!whatsappNumber) {
-    alert("WhatsApp contact number is not available right now.");
-    return;
-  }
+function openWhatsApp(id,language,applicationNumber) {
 
-  const opportunity = opportunities.find(o => o.id === id);
+ if (!whatsappNumber) {
+  alert("WhatsApp contact number is not available right now.");
+  return;
+ }
 
-  if (!opportunity) {
-    alert("Opportunity not found.");
-    return;
-  }
+ const opportunity = opportunities.find(o => o.id === id);
 
-  let message;
+ if (!opportunity) {
+  alert("Opportunity not found.");
+  return;
+ }
 
-  if (language === "Urdu") {
-    message = `السلام علیکم، میں نے Pakistan Future Hub پر ${opportunity.title} کے لیے درخواست جمع کرائی ہے۔ میرا Application Number: ${applicationNumber}۔ براہ کرم رہنمائی فرمائیں۔`;
-  } else if (language === "Roman Urdu") {
-    message = `Assalam o Alaikum, maine Pakistan Future Hub par ${opportunity.title} ke liye application submit ki hai. Mera Application Number: ${applicationNumber}. Barah-e-karam rehnumai karein.`;
-  } else {
-    message = `Hello, I have submitted an application for ${opportunity.title} on Pakistan Future Hub. My Application Number is ${applicationNumber}. Please guide me.`;
-  }
+ let message;
 
-  const number = whatsappNumber.replace(/\D/g,"");
+ if (language === "Urdu") {
+  message = `السلام علیکم، میں نے Pakistan Future Hub پر ${opportunity.title} کے لیے درخواست جمع کرائی ہے۔ میرا Application Number: ${applicationNumber}۔ براہ کرم رہنمائی فرمائیں۔`;
+ } else if (language === "Roman Urdu") {
+  message = `Assalam o Alaikum, maine Pakistan Future Hub par ${opportunity.title} ke liye application submit ki hai. Mera Application Number: ${applicationNumber}. Barah-e-karam rehnumai karein.`;
+ } else {
+  message = `Hello, I have submitted an application for ${opportunity.title} on Pakistan Future Hub. My Application Number is ${applicationNumber}. Please guide me.`;
+ }
 
-  window.open(
-    "https://wa.me/" + number + "?text=" + encodeURIComponent(message),
-    "_blank"
-  );
+ const number = whatsappNumber.replace(/\D/g,"");
+
+ window.open(
+  "https://wa.me/" + number + "?text=" + encodeURIComponent(message),
+  "_blank"
+ );
 }
 
 loadPage();
 </script>
+
 </body>
 </html>
